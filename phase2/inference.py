@@ -276,6 +276,7 @@ def _prove_body(
             "usedRules": [],
         }
 
+    last_rest = None
     for next_theta in res["solutions"]:
         rest = _prove_body(kb, body, index + 1, next_theta, visited)
         if rest["proved"]:
@@ -286,12 +287,13 @@ def _prove_body(
                 "trees": [res["tree"], *rest["trees"]],
                 "usedRules": [*(res.get("usedRules") or []), *(rest.get("usedRules") or [])],
             }
+        last_rest = rest
 
     return {
         "proved": False,
         "solutions": [],
-        "missing": res["missing"],
-        "trees": [res["tree"]],
+        "missing": last_rest["missing"] if last_rest else res["missing"],
+        "trees": [res["tree"], *(last_rest["trees"] if last_rest else [])],
         "usedRules": [],
     }
 
@@ -372,6 +374,7 @@ def backward_chain(
     next_visited.add(goal_str)
 
     best_failure_tree = None
+    best_failure_progress = -1
     collected_missing: List[list] = []
 
     for raw_rule in kb["rules"]:
@@ -406,13 +409,16 @@ def backward_chain(
 
         if body_result["missing"]:
             collected_missing.extend(body_result["missing"])
-        best_failure_tree = {
-            "goal": term_to_string(instantiated_goal),
-            "status": "MISSING" if body_result["missing"] else "NO",
-            "ruleId": raw_rule.id,
-            "ruleDescription": raw_rule.description,
-            "children": body_result["trees"],
-        }
+        proved_count = sum(1 for t in body_result["trees"] if t.get("status") == "YES")
+        if best_failure_tree is None or proved_count > best_failure_progress:
+            best_failure_progress = proved_count
+            best_failure_tree = {
+                "goal": term_to_string(instantiated_goal),
+                "status": "MISSING" if body_result["missing"] else "NO",
+                "ruleId": raw_rule.id,
+                "ruleDescription": raw_rule.description,
+                "children": body_result["trees"],
+            }
 
     if best_failure_tree is not None:
         return {

@@ -51,9 +51,25 @@ def _format_rule_trace_lines(used_rules: Optional[List[dict]]) -> List[str]:
             continue
         seen.add(key)
         lines.append(
-            f"{r['ruleId']} ({r['description']}) with substitution {format_theta(r.get('theta'))}"
+            f"{r['ruleId']} — {r['description']}\n   Substitution: {format_theta(r.get('theta'))}"
         )
     return lines
+
+
+def _collect_tree_facts(node: Optional[dict], yes_facts: List[str], failed_facts: List[str]) -> None:
+    if not node:
+        return
+    children = node.get("children") or []
+    goal = node.get("goal", "")
+    status = node.get("status", "")
+    if not children:
+        if status == "YES" and goal and goal not in yes_facts:
+            yes_facts.append(goal)
+        elif status in ("NO", "MISSING") and goal and goal not in failed_facts:
+            failed_facts.append(goal)
+        return
+    for ch in children:
+        _collect_tree_facts(ch, yes_facts, failed_facts)
 
 
 def _build_missing_prompt(logical: dict, missing_atoms: List[list]) -> Optional[dict]:
@@ -280,17 +296,29 @@ def process_turn(message: str, session_state: dict) -> dict:
     elif intent == "why_explanation":
         if session_state.get("lastProof"):
             p = session_state["lastProof"]
+            yes_facts: List[str] = []
+            failed_facts: List[str] = []
+            _collect_tree_facts(p.get("backwardTree"), yes_facts, failed_facts)
+
             rule_text = (
                 "\n".join(f"{i + 1}. {r}" for i, r in enumerate(p["rulesUsed"]))
                 if p["rulesUsed"]
-                else "Checked directly against the base facts in the BCS515B knowledge base (required premise missing or false)."
+                else "No complete rule chain succeeded — checked directly against base facts."
             )
+            fact_lines = []
+            if yes_facts:
+                fact_lines.append("Facts confirmed:\n" + "\n".join(f"• {f}" for f in yes_facts))
+            if failed_facts:
+                fact_lines.append("Missing or failed:\n" + "\n".join(f"• {f}" for f in failed_facts))
+            facts_section = ("\n\n" + "\n\n".join(fact_lines)) if fact_lines else ""
+
             verdict = "YES (Proved)" if p["proved"] else "NO (Not proved)"
             reply = (
-                f'Here is why I concluded "{verdict}" for {p["goal"]}:\n\n'
-                f"Rules & substitutions used:\n{rule_text}\n\n"
-                f"Resolution result: {p['resolution']['conclusion']}\n\n"
-                "You can also inspect the full Forward, Backward, and Resolution trees in the Proof Tree Lab below."
+                f'Why the answer is "{verdict}" for {p["goal"]}:\n\n'
+                f"Rules applied:\n{rule_text}"
+                f"{facts_section}\n\n"
+                f"Resolution check: {p['resolution']['conclusion']}\n\n"
+                "Click 'Inspect Proof Tree' below to view the full Forward, Backward, and Resolution trees."
             )
         elif session_state.get("lastTopic"):
             t = session_state["lastTopic"]
@@ -347,7 +375,7 @@ def process_turn(message: str, session_state: dict) -> dict:
         goal = tuple(logical["goal"])
         bc = backward_chain(kb, goal)
 
-        if (not bc["proved"]) and bc.get("missing"):
+        if (not bc["proved"]) and logical.get("missingSlotHint") and bc.get("missing"):
             follow_up = _build_missing_prompt(logical, bc["missing"])
             if follow_up:
                 session_state["pendingFollowUp"] = follow_up
