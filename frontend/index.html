@@ -262,13 +262,17 @@
               <label for="f-m2-usn">Team Member 2 USN</label>
               <input id="f-m2-usn" class="field-input" type="text" placeholder="e.g. 1RF23IS002">
             </div>
-            <div class="field-group">
+            <div class="field-group field-group-full">
               <label for="f-section">Section</label>
               <input id="f-section" class="field-input" type="text" value="ISE Semester V — Section A / B">
             </div>
             <div class="field-group">
-              <label for="f-repo">Private GitHub Repository URL</label>
-              <input id="f-repo" class="field-input" type="text" value="https://github.com/lakshmishreegn123/aira-ai-course-tutor">
+              <label for="f-repo-p1">Phase 1 GitHub Repo URL (Separate Repo)</label>
+              <input id="f-repo-p1" class="field-input" type="text" placeholder="https://github.com/<your-username>/<phase1-repo>">
+            </div>
+            <div class="field-group">
+              <label for="f-repo">Phase 2 GitHub Repo URL (This Repo · Private)</label>
+              <input id="f-repo" class="field-input" type="text" value="https://github.com/<your-username>/<phase2-repo>">
             </div>
           </div>
           <div class="field-group">
@@ -310,12 +314,12 @@
                     <td id="r-m2">—</td>
                   </tr>
                   <tr>
-                    <th>GitHub Link — Phase 1 (With API)</th>
-                    <td class="mono" id="r-gh-p1">https://github.com/lakshmishreegn123/aira-ai-course-tutor/tree/main/phase1</td>
+                    <th>GitHub Link — Phase 1 (Separate Repo)</th>
+                    <td class="mono" id="r-gh-p1">https://github.com/&lt;your-username&gt;/&lt;phase1-repo&gt;</td>
                   </tr>
                   <tr>
                     <th>GitHub Link — Phase 2 (Without API)</th>
-                    <td class="mono" id="r-gh-p2">https://github.com/lakshmishreegn123/aira-ai-course-tutor/tree/main/phase2</td>
+                    <td class="mono" id="r-gh-p2">https://github.com/&lt;your-username&gt;/&lt;phase2-repo&gt;</td>
                   </tr>
                   <tr>
                     <th>Repository Visibility</th>
@@ -346,11 +350,11 @@
           <div class="report-sub-block" style="margin-top:0;border-top:none;padding-top:0;">
             <h4>Submission 1 · Repository Structure &amp; Offline Checklist</h4>
             <ul class="checklist">
-              <li><code>phase1/</code> — Original Phase 1 chatbot (FastAPI + LLM API + SQLite) kept strictly separate for reference.</li>
-              <li><code>phase2/</code> — Offline Phase 2 engine: <code>knowledgeBase.js</code> (18 FOL rules + facts), <code>inference.js</code> (<code>unify()</code>, <code>forwardChain()</code>, <code>backwardChain()</code>, <code>resolveCNF()</code>), <code>intent.js</code> (TF-IDF + regex), <code>dialogue.js</code> (follow-ups + "Why?").</li>
+              <li><code>phase2/</code> — Pure Python offline engine: <code>knowledge_base.py</code> (18 FOL rules + 99 facts), <code>inference.py</code> (<code>unify()</code>, <code>forward_chain()</code>, <code>backward_chain()</code>, <code>resolve_cnf()</code>), <code>intent.py</code> (TF-IDF + regex), <code>dialogue.py</code> (follow-ups + "Why?").</li>
+              <li><code>server.py</code> — Pure Python 3 standard-library web server serving the offline website on port <code>3000</code>.</li>
               <li><code>knowledge/knowledge.md</code> — Domain course notes for BCS515B Modules 1 &amp; 2.</li>
-              <li><code>README.md</code>, <code>phase1/README.md</code>, and <code>phase2/README.md</code> — Exact setup and offline run instructions.</li>
-              <li><strong>Zero external APIs in Phase 2:</strong> <code>package.json</code> depends solely on <code>express</code>; runs with internet disconnected.</li>
+              <li><code>README.md</code> and <code>phase2/README.md</code> — Exact setup and offline run instructions (Phase 1 is hosted in its own separate GitHub repository linked on Page 1).</li>
+              <li><strong>Zero external APIs &amp; zero pip packages:</strong> Runs using Python 3 standard library only, with internet disconnected.</li>
               <li><strong>Private GitHub repo:</strong> Set visibility to <em>Private</em> and add only faculty accounts as collaborators before the demo.</li>
             </ul>
           </div>

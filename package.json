@@ -3,14 +3,11 @@
   "version": "1.0.0",
   "description": "AIRA: AI Course Tutor for BCS515B (Artificial Intelligence)",
   "type": "module",
-  "main": "server.js",
+  "main": "server.py",
   "scripts": {
-    "dev": "node server.js",
-    "build": "node --check server.js && node --check phase2/knowledgeBase.js && node --check phase2/inference.js && node --check phase2/intent.js && node --check phase2/dialogue.js",
-    "start": "node server.js",
-    "lint": "node --check server.js && node --check phase2/knowledgeBase.js && node --check phase2/inference.js && node --check phase2/intent.js && node --check phase2/dialogue.js"
-  },
-  "dependencies": {
-    "express": "^5.3.0"
+    "dev": "python3 server.py",
+    "build": "python3 -m py_compile server.py phase2/knowledge_base.py phase2/inference.py phase2/intent.py phase2/dialogue.py",
+    "start": "python3 server.py",
+    "lint": "python3 -m py_compile server.py phase2/knowledge_base.py phase2/inference.py phase2/intent.py phase2/dialogue.py"
   }
 }

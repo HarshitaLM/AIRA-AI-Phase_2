@@ -553,6 +553,7 @@ const fields = {
   m2Name: document.getElementById("f-m2-name"),
   m2Usn: document.getElementById("f-m2-usn"),
   section: document.getElementById("f-section"),
+  repoP1: document.getElementById("f-repo-p1"),
   repo: document.getElementById("f-repo"),
   aiDecl: document.getElementById("f-ai-decl"),
 };
@@ -560,13 +561,14 @@ const fields = {
 function syncReportMeta() {
   const m1Text = [fields.m1Name.value.trim(), fields.m1Usn.value.trim()].filter(Boolean).join(" · ") || "Member 1 Name / USN";
   const m2Text = [fields.m2Name.value.trim(), fields.m2Usn.value.trim()].filter(Boolean).join(" · ") || "Member 2 Name / USN";
-  const baseRepo = (fields.repo.value.trim() || "https://github.com/lakshmishreegn123/aira-ai-course-tutor").replace(/\/+$/, "");
+  const p1Repo = (fields.repoP1.value.trim() || "https://github.com/<your-username>/<phase1-repo>").replace(/\/+$/, "");
+  const p2Repo = (fields.repo.value.trim() || "https://github.com/<your-username>/<phase2-repo>").replace(/\/+$/, "");
 
   document.getElementById("r-section").textContent = fields.section.value.trim() || "ISE Semester V";
   document.getElementById("r-m1").textContent = m1Text;
   document.getElementById("r-m2").textContent = m2Text;
-  document.getElementById("r-gh-p1").textContent = `${baseRepo}/tree/main/phase1`;
-  document.getElementById("r-gh-p2").textContent = `${baseRepo}/tree/main/phase2`;
+  document.getElementById("r-gh-p1").textContent = p1Repo;
+  document.getElementById("r-gh-p2").textContent = p2Repo;
   document.getElementById("r-ai-decl").textContent = fields.aiDecl.value.trim();
 
   const payload = {
@@ -575,6 +577,7 @@ function syncReportMeta() {
     m2Name: fields.m2Name.value,
     m2Usn: fields.m2Usn.value,
     section: fields.section.value,
+    repoP1: fields.repoP1.value,
     repo: fields.repo.value,
     aiDecl: fields.aiDecl.value,
   };
@@ -594,6 +597,7 @@ function loadReportMeta() {
       if (saved.m2Name !== undefined) fields.m2Name.value = saved.m2Name;
       if (saved.m2Usn !== undefined) fields.m2Usn.value = saved.m2Usn;
       if (saved.section !== undefined) fields.section.value = saved.section;
+      if (saved.repoP1 !== undefined) fields.repoP1.value = saved.repoP1;
       if (saved.repo !== undefined) fields.repo.value = saved.repo;
       if (saved.aiDecl !== undefined) fields.aiDecl.value = saved.aiDecl;
     }

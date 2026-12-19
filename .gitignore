@@ -219,7 +219,4 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 .env
-aira.db
 node_modules/
-phase1/.env
-phase1/aira.db
