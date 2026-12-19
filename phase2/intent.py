@@ -6,9 +6,17 @@ goal parsing, and TF-IDF with cosine similarity. Zero external AI APIs.
 
 import math
 import re
+import sys
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from .knowledge_base import TOPIC_UNITS
+if __package__ in (None, ""):
+    _ROOT = str(Path(__file__).resolve().parent.parent)
+    if _ROOT not in sys.path:
+        sys.path.insert(0, _ROOT)
+    from phase2.knowledge_base import TOPIC_UNITS
+else:
+    from .knowledge_base import TOPIC_UNITS
 
 STOP_WORDS = {
     "a", "an", "the", "is", "are", "was", "were", "be", "been", "being",
@@ -397,3 +405,16 @@ def recognize_intent(message: str, dialogue_state: Optional[dict] = None) -> dic
         "method": "TF-IDF below threshold (out of scope)",
         "tfidfScore": tfidf["score"],
     }
+
+
+if __name__ == "__main__":
+    samples = [
+        "What does PEAS stand for?",
+        "Is BFS optimal on EightPuzzle?",
+        "Is BFS optimal for this problem?",
+        "What are my internal marks in BCS515B?",
+        "What is the weather in Bengaluru today?",
+    ]
+    for s in samples:
+        res = recognize_intent(s)
+        print(f"{s!r} -> {res['intent']} ({res['method']})")

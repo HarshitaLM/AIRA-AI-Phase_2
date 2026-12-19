@@ -8,20 +8,37 @@ import datetime
 import json
 import mimetypes
 import os
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Dict, List
 from urllib.parse import unquote, urlparse
 
-from phase2.dialogue import (
+# Ensure UTF-8 console output on Windows PyCharm consoles (avoids UnicodeEncodeError for □ / —)
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+if hasattr(sys.stderr, "reconfigure"):
+    try:
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+# Ensure project root is on sys.path regardless of PyCharm's working directory setting
+ROOT_DIR = Path(__file__).resolve().parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from phase2.dialogue import (  # noqa: E402
     get_proof_presets,
     process_turn,
     prove_goal,
     run_benchmark_suite,
 )
-from phase2.knowledge_base import BASE_FACTS, FOL_RULES, TOPIC_UNITS
+from phase2.knowledge_base import BASE_FACTS, FOL_RULES, TOPIC_UNITS  # noqa: E402
 
-ROOT_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = ROOT_DIR / "frontend"
 HOST = "0.0.0.0"
 PORT = int(os.environ.get("PORT", "3000"))
@@ -74,7 +91,10 @@ class AiraHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
-        self.wfile.write(raw)
+        try:
+            self.wfile.write(raw)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
     def _read_json(self) -> dict:
         length = int(self.headers.get("Content-Length") or "0")
@@ -112,7 +132,10 @@ class AiraHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
     def do_GET(self) -> None:
         path = unquote(urlparse(self.path).path)
@@ -217,13 +240,29 @@ class AiraHandler(BaseHTTPRequestHandler):
         self._send_json({"error": "Not found"}, status=404)
 
 
+class ReusableThreadingHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
 def main() -> None:
-    server = ThreadingHTTPServer((HOST, PORT), AiraHandler)
-    print(f"AIRA Phase 2 Python server listening on http://{HOST}:{PORT}", flush=True)
+    try:
+        server = ReusableThreadingHTTPServer((HOST, PORT), AiraHandler)
+    except OSError as exc:
+        print(
+            f"Could not start AIRA on port {PORT} ({exc}). "
+            f"Stop any running copy of server.py or set PORT to another number (e.g. PORT=3001).",
+            flush=True,
+        )
+        return
+
+    print(f"AIRA Phase 2 Python server is running (100% offline, zero external APIs).", flush=True)
+    print(f"Open in your browser: http://localhost:{PORT}", flush=True)
+    print("Press Stop (or Ctrl+C) to shut down the server.", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        pass
+        print("\nAIRA server stopped.", flush=True)
     finally:
         server.server_close()
 

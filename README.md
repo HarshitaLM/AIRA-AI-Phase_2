@@ -16,7 +16,13 @@ This repository contains **only Phase 2** of the AIRA BCS515B course tutor proje
 - **`server.py`** — Pure Python 3 `ThreadingHTTPServer` serving the offline website and JSON API endpoints on port `3000`.
 - **`frontend/`** — Offline-first HTML/CSS/browser UI (zero external CDNs/fonts) with Interactive Tutor, Live Reasoning Trace, Proof Tree Lab (Forward, Backward, and CNF Resolution **trees**), Knowledge Base Explorer, 10-Query Comparison Bench, and printable **PDF Submission Report**.
 
-## Running Phase 2 (100% Offline, No API Keys or `pip install` Needed)
+## Running Phase 2 in PyCharm (Zero Setup / Zero `pip install`)
+1. Open this project folder in **PyCharm** (`File → Open`).
+2. Make sure a **Python 3 interpreter** is selected (bottom-right corner of PyCharm — works on Python 3.7–3.13; no external packages needed).
+3. Right-click **`server.py`** → click **Run `'server'`**.
+4. Click **`http://localhost:3000`** printed in PyCharm's Run console to open the website. *(You can also click Run directly on `phase2/knowledge_base.py`, `phase2/inference.py`, `phase2/intent.py`, or `phase2/dialogue.py` to test each module in the console.)*
+
+## Running from Terminal (100% Offline, No API Keys Needed)
 ```bash
 python3 server.py
 ```
@@ -24,7 +30,7 @@ Open **`http://localhost:3000`** in any browser. You can turn off Wi-Fi/internet
 
 *(Quick CLI check without starting the browser:)*
 ```bash
-python3 -c "from phase2.dialogue import get_proof_presets; print([(p['id'], p['proved'], p['resolution']['tree']['status']) for p in get_proof_presets()])"
+python3 phase2/dialogue.py
 ```
 
 To export the **Soft Copy PDF Report** for demonstration:

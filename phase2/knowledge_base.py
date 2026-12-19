@@ -501,3 +501,10 @@ TOPIC_UNITS: List[dict] = [
         "source": "Module 2 Class Notes; AIMA Ch. 3",
     },
 ]
+
+
+if __name__ == "__main__":
+    print(
+        f"AIRA BCS515B Knowledge Base loaded: "
+        f"{len(FOL_RULES)} FOL rules, {len(BASE_FACTS)} base facts, {len(TOPIC_UNITS)} topic units."
+    )

@@ -5,18 +5,34 @@ Zero external AI APIs.
 """
 
 import re
+import sys
 import time
+from pathlib import Path
 from typing import List, Optional, Tuple
 
-from .inference import (
-    backward_chain,
-    format_theta,
-    forward_chain,
-    resolve_cnf,
-    term_to_string,
-)
-from .intent import match_topic_tfidf, recognize_intent
-from .knowledge_base import BASE_FACTS, FOL_RULES, TOPIC_UNITS
+if __package__ in (None, ""):
+    _ROOT = str(Path(__file__).resolve().parent.parent)
+    if _ROOT not in sys.path:
+        sys.path.insert(0, _ROOT)
+    from phase2.inference import (
+        backward_chain,
+        format_theta,
+        forward_chain,
+        resolve_cnf,
+        term_to_string,
+    )
+    from phase2.intent import match_topic_tfidf, recognize_intent
+    from phase2.knowledge_base import BASE_FACTS, FOL_RULES, TOPIC_UNITS
+else:
+    from .inference import (
+        backward_chain,
+        format_theta,
+        forward_chain,
+        resolve_cnf,
+        term_to_string,
+    )
+    from .intent import match_topic_tfidf, recognize_intent
+    from .knowledge_base import BASE_FACTS, FOL_RULES, TOPIC_UNITS
 
 
 def _create_kb(extra_facts: Optional[List[Tuple]] = None) -> dict:
@@ -587,3 +603,14 @@ __all__ = [
     "prove_goal",
     "run_benchmark_suite",
 ]
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    print("=== AIRA Phase 2 Proof Presets ===")
+    for p in get_proof_presets():
+        print(f"- {p['title']} -> proved={p['proved']} ({p['resolution']['conclusion']})")
+    print("\n=== AIRA Phase 2 10-Query Benchmark ===")
+    for row in run_benchmark_suite():
+        print(f"{row['id']}. [{row['intent']}] {row['query']} -> {row['phase2Mark']} (better={row['better']})")

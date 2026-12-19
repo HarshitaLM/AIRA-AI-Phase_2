@@ -7,9 +7,17 @@ and zero external dependencies.
 
 import json
 import re
+import sys
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from .knowledge_base import Rule
+if __package__ in (None, ""):
+    _ROOT = str(Path(__file__).resolve().parent.parent)
+    if _ROOT not in sys.path:
+        sys.path.insert(0, _ROOT)
+    from phase2.knowledge_base import Rule
+else:
+    from .knowledge_base import Rule
 
 BUILTIN_PREDS = {"ge", "gt", "le", "lt", "eq", "neq"}
 _rename_counter = 0
@@ -715,3 +723,21 @@ def resolve_cnf(kb: dict, goal: Tuple[Any, ...]) -> dict:
             else f"Empty clause cannot be reached: {goal_str} is NOT proved. {dead_end_reason}".strip()
         ),
     }
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    from phase2.knowledge_base import BASE_FACTS, FOL_RULES
+
+    kb = {"facts": BASE_FACTS, "rules": FOL_RULES}
+    for g in [
+        ("optimal", "BFS", "EightPuzzle"),
+        ("optimal", "BFS", "RomaniaRoute"),
+        ("risk_infinite_loop", "SimpleReflexAgent", "AutomatedTaxi"),
+    ]:
+        bc = backward_chain(kb, g)
+        cnf = resolve_cnf(kb, g)
+        print(f"\nQuery: {term_to_string(g)}")
+        print("  Backward chaining proved:", bc["proved"])
+        print("  Resolution:", cnf["conclusion"])
