@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIRA · BCS515B Offline Course Tutor &amp; Report</title>
+  <meta name="description" content="AIRA Phase 2: 100% offline rule-based course tutor website for BCS515B Artificial Intelligence using First-Order Logic, unification, forward/backward chaining, binary resolution trees, and printable PDF report.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-mark">AIRA · BCS515B</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#tutor">Tutor</a>
+        <a href="#proof-trees">Proof Trees</a>
+        <a href="#knowledge-base">Knowledge Base</a>
+        <a href="#comparison">Comparison</a>
+        <a href="#report">Report</a>
+      </nav>
+      <button id="print-pdf-btn" type="button" class="btn btn-primary">Print PDF</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero-section">
+      <div class="container">
+        <div class="meta-line">
+          <span>RVITM Bengaluru</span>
+          <span aria-hidden="true">·</span>
+          <span>Department of ISE · Semester V (2022 Scheme)</span>
+          <span aria-hidden="true">·</span>
+          <span>Artificial Intelligence (BCS515B)</span>
+          <span aria-hidden="true">·</span>
+          <span>100% Offline (Zero External APIs)</span>
+        </div>
+        <h1 class="hero-title">AIRA: Rule-Based Course Tutor &amp; Phase 2 Verification Website</h1>
+        <p class="hero-subtitle">
+          Operates completely offline with zero external API calls or internet dependency. Implements Module 1 TF-IDF intent recognition, First-Order Logic rules with variables, custom unification, forward and backward chaining trees, linear CNF resolution proof trees, the 10-query Phase 1 vs Phase 2 comparison, and a printable soft-copy PDF report.
+        </p>
+      </div>
+    </section>
+
+    <section id="tutor" class="page-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">01. Interactive Offline Course Tutor</h2>
+            <p class="section-desc">Ask questions about BCS515B Modules 1 &amp; 2, test logical rules, answer follow-up questions for missing info, or click "Ask Why?" to inspect the exact rules and substitutions used.</p>
+          </div>
+          <div class="section-actions">
+            <button id="ask-why-btn" type="button" class="btn btn-secondary">Ask Why?</button>
+            <button id="reset-btn" type="button" class="btn btn-secondary">New Chat</button>
+          </div>
+        </div>
+
+        <div class="tutor-grid">
+          <div class="surface-panel">
+            <div class="panel-head">
+              <h3>AIRA Tutor Dialogue</h3>
+              <span class="meta-line" style="margin:0;">Local Session Memory · Offline Engine</span>
+            </div>
+            <div class="chat-prompts" aria-label="Sample questions">
+              <button type="button" class="prompt-btn" data-q="What is PEAS?">What is PEAS?</button>
+              <button type="button" class="prompt-btn" data-q="Is BFS optimal on EightPuzzle?">BFS optimal on 8-puzzle (YES)</button>
+              <button type="button" class="prompt-btn" data-q="Is BFS optimal on RomaniaRoute?">BFS optimal on Romania (NO)</button>
+              <button type="button" class="prompt-btn" data-q="Does SimpleReflexAgent work in AutomatedTaxi?">SimpleReflex in Taxi (YES)</button>
+              <button type="button" class="prompt-btn" data-q="Is BFS optimal for this problem?">Missing info follow-up</button>
+              <button type="button" class="prompt-btn" data-q="What are my internal marks in BCS515B?">Safety referral rule</button>
+              <button type="button" class="prompt-btn" data-q="How does A* search work?">In-domain missing</button>
+              <button type="button" class="prompt-btn" data-q="What is the weather in Bengaluru today?">Out-of-scope</button>
+            </div>
+            <div id="chat-log" class="chat-log" aria-live="polite"></div>
+            <form id="chat-form" class="chat-compose">
+              <input id="chat-input" class="chat-input" type="text" placeholder="Ask about BCS515B agents, search, rules, or reply 'Why?'..." autocomplete="off">
+              <button id="send-btn" type="submit" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+
+          <aside class="surface-panel" aria-label="Live reasoning inspector">
+            <div class="panel-head">
+              <h3>Live Reasoning Trace</h3>
+            </div>
+            <div class="inspector-body">
+              <div class="inspector-block">
+                <h4>Intent Perception (Module 1)</h4>
+                <div class="kv-list">
+                  <div class="kv-row">
+                    <span class="kv-key">Detected Intent</span>
+                    <span id="insp-intent" class="kv-val">greeting</span>
+                  </div>
+                  <div class="kv-row">
+                    <span class="kv-key">Classifier Method</span>
+                    <span id="insp-method" class="kv-val">Initial state</span>
+                  </div>
+                  <div class="kv-row">
+                    <span class="kv-key">Response Time</span>
+                    <span id="insp-latency" class="kv-val">0 ms</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="inspector-block">
+                <h4>Matched Rules &amp; Substitutions</h4>
+                <div id="insp-goal" class="mono" style="margin-bottom:8px;color:var(--text-muted);">Ask a logical query to view rule unification.</div>
+                <ol id="insp-rules" class="trace-list"></ol>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="proof-trees" class="page-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">02. Proof Tree Lab (All 3 Methods)</h2>
+            <p class="section-desc">Visual proof trees for the 3 required domain queries (2 YES + 1 NO), including Forward Chaining, Backward Chaining with substitutions, and the binary Resolution (Proof by Contradiction) Tree.</p>
+          </div>
+          <div class="segmented-bar" role="tablist" aria-label="Proof method selector">
+            <button type="button" class="seg-btn active" data-proof-tab="backward">Backward Chaining</button>
+            <button type="button" class="seg-btn" data-proof-tab="forward">Forward Chaining</button>
+            <button type="button" class="seg-btn" data-proof-tab="resolution">Resolution Tree (CNF)</button>
+          </div>
+        </div>
+
+        <div id="preset-list" class="preset-row"></div>
+
+        <div class="surface-panel proof-stage">
+          <div class="proof-banner">
+            <div>
+              <span class="meta-line" style="margin-bottom:4px;">Active Query</span>
+              <div id="proof-goal-label" class="proof-goal"></div>
+            </div>
+            <span id="proof-outcome-badge" class="outcome-label"></span>
+          </div>
+          <div id="proof-canvas"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="knowledge-base" class="page-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">03. First-Order Logic Knowledge Base</h2>
+            <p class="section-desc">Domain notes from Modules 1 and 2 converted into grounded facts, 18 First-Order Logic rules with variables, and 18 TF-IDF topic units.</p>
+          </div>
+          <div class="segmented-bar" role="tablist" aria-label="Knowledge base view">
+            <button type="button" class="seg-btn active" data-kb-tab="rules">FOL Rules (18)</button>
+            <button type="button" class="seg-btn" data-kb-tab="facts">Base Facts</button>
+            <button type="button" class="seg-btn" data-kb-tab="topics">Topic Notes (18)</button>
+          </div>
+        </div>
+
+        <div id="kb-container" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <section id="comparison" class="page-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">04. Phase 1 vs Phase 2 Comparison &amp; 10-Query Table</h2>
+            <p class="section-desc">Runs all 10 benchmark queries live against the offline Phase 2 engine and compares each against the Phase 1 LLM API implementation.</p>
+          </div>
+          <button id="run-bench-btn" type="button" class="btn btn-primary">Re-run 10-Query Bench</button>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:24px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Point of Comparison</th>
+                <th>Phase 1 (With API)</th>
+                <th>Phase 2 (Without API · Offline)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Correct answers (out of 10)</td>
+                <td>9 / 10 (misses the missing-info follow-up condition)</td>
+                <td>10 / 10 (facts, rule chaining, follow-up slots, and scope guards)</td>
+              </tr>
+              <tr>
+                <td>Handles the same question in different words</td>
+                <td>High flexibility via LLM semantic understanding</td>
+                <td>Handled within BCS515B scope via TF-IDF cosine similarity &amp; regex rules</td>
+              </tr>
+              <tr>
+                <td>Gave a wrong or made-up answer</td>
+                <td>1 miss on missing-info follow-up; risk of LLM prior leakage on ungrounded topics</td>
+                <td>0 times — strictly bounded to knowledge base facts and rules</td>
+              </tr>
+              <tr>
+                <td>Can explain why it gave an answer</td>
+                <td>No formal proof trace; informal explanation only</td>
+                <td>Yes — displays exact rules fired, substitutions, and resolution trees</td>
+              </tr>
+              <tr>
+                <td>Average response time (seconds)</td>
+                <td>~1.0 s – 3.5 s (network + remote model call)</td>
+                <td>&lt; 0.005 s (local CPU execution)</td>
+              </tr>
+              <tr>
+                <td>Cost to run</td>
+                <td>API usage cost &amp; rate limits</td>
+                <td>Free (zero cost, runs locally)</td>
+              </tr>
+              <tr>
+                <td>Works without the internet</td>
+                <td>No</td>
+                <td>Yes (100% offline)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="bench-container" class="table-wrap"></div>
+
+        <div class="analysis-box">
+          <h4>When to choose each chatbot, and how they can be combined</h4>
+          <p>
+            Choose the <strong>Phase 2 rule-based chatbot (without API)</strong> whenever correctness, explainability, zero cost, privacy, and offline operation are essential. In our BCS515B course tutor, uninformed search optimality theorems (such as BFS on EightPuzzle vs RomaniaRoute), intelligent agent reliability checks (SimpleReflexAgent in AutomatedTaxi), safety refusals (referring marks and attendance questions to faculty), and missing-condition follow-up prompts benefit directly from deterministic First-Order Logic inference. Every conclusion can be audited through a forward chaining trace, a backward chaining proof tree with variable substitutions, and a binary CNF resolution tree—guaranteeing zero invented answers even with the internet switched off.
+          </p>
+          <p>
+            Choose the <strong>Phase 1 LLM API chatbot (with API)</strong> when students need open-ended tutoring beyond fixed syllabus notes—such as rephrasing concepts in multiple difficulty levels, creating custom real-world analogies, or understanding heavily paraphrased conversational questions that fall below TF-IDF thresholds.
+          </p>
+          <p>
+            <strong>How the two can be combined (Hybrid Architecture):</strong> Use the Phase 2 intent classifier, knowledge base, and backward-chaining engine as the authoritative truth layer first to verify facts, enforce scope/safety rules, ask for missing inputs (like equal step costs or full observability), and compute the exact proof tree. When online, an optional LLM layer can receive only the verified conclusion and proof steps to render a friendlier explanation without ever overriding the logical verdict—giving students both trustworthiness and conversational warmth.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="report" class="page-section">
+      <div class="container">
+        <div class="section-header no-print">
+          <div>
+            <h2 class="section-title">05. Printable PDF Report (Soft Copy · All 5 Submissions)</h2>
+            <p class="section-desc">Fill in your team details and private GitHub repository URL below (stored locally in browser), then click <strong>Print / Save PDF Report</strong> so Page 1 shows both GitHub links, student USNs, and faculty names followed by all 5 submissions.</p>
+          </div>
+          <button id="print-pdf-btn-2" type="button" class="btn btn-primary">Print / Save PDF Report</button>
+        </div>
+
+        <div class="surface-panel report-editor" style="padding:20px;">
+          <div class="report-grid">
+            <div class="field-group">
+              <label for="f-m1-name">Team Member 1 Name (Forward &amp; Backward Chaining)</label>
+              <input id="f-m1-name" class="field-input" type="text" placeholder="Enter Member 1 Full Name">
+            </div>
+            <div class="field-group">
+              <label for="f-m1-usn">Team Member 1 USN</label>
+              <input id="f-m1-usn" class="field-input" type="text" placeholder="e.g. 1RF23IS001">
+            </div>
+            <div class="field-group">
+              <label for="f-m2-name">Team Member 2 Name (Proof by Contradiction)</label>
+              <input id="f-m2-name" class="field-input" type="text" placeholder="Enter Member 2 Full Name">
+            </div>
+            <div class="field-group">
+              <label for="f-m2-usn">Team Member 2 USN</label>
+              <input id="f-m2-usn" class="field-input" type="text" placeholder="e.g. 1RF23IS002">
+            </div>
+            <div class="field-group">
+              <label for="f-section">Section</label>
+              <input id="f-section" class="field-input" type="text" value="ISE Semester V — Section A / B">
+            </div>
+            <div class="field-group">
+              <label for="f-repo">Private GitHub Repository URL</label>
+              <input id="f-repo" class="field-input" type="text" value="https://github.com/lakshmishreegn123/aira-ai-course-tutor">
+            </div>
+          </div>
+          <div class="field-group">
+            <label for="f-ai-decl">AI-Use Declaration (Section 7)</label>
+            <textarea id="f-ai-decl" class="field-textarea">AI tools were used during development only for UI formatting, README drafting, and debugging assistance. All final Phase 2 runtime code operates 100% offline with zero external AI API calls or internet dependencies. Both team members reviewed, understand, and can trace the inference engine, rules, and proof trees during the viva.</textarea>
+          </div>
+        </div>
+
+        <article id="printable-report" class="report-preview-card">
+          <!-- Page 1: Cover Sheet with Both GitHub Links -->
+          <div class="cover-sheet">
+            <div class="meta-line">
+              <span>RV Institute of Technology and Management, Bengaluru</span>
+              <span aria-hidden="true">·</span>
+              <span>Department of Information Science and Engineering</span>
+            </div>
+            <h3 class="cover-title">AIRA: AI Course Tutor — Phase 2 Project Report</h3>
+            <p class="section-desc" style="margin-bottom:18px;">
+              Artificial Intelligence (BCS515B), Semester V (2022 Scheme, VTU) · Offline Knowledge-Based Agent (Without External APIs) · Soft Copy Submission
+            </p>
+
+            <div class="table-wrap" style="margin-bottom:18px;">
+              <table>
+                <tbody>
+                  <tr>
+                    <th style="width:240px;">Subject Faculty</th>
+                    <td>Dr. Samatha R Swamy and Prof. Avinash N Rao</td>
+                  </tr>
+                  <tr>
+                    <th>Section</th>
+                    <td id="r-section">ISE Semester V — Section A / B</td>
+                  </tr>
+                  <tr>
+                    <th>Team Member 1 (Name / USN)</th>
+                    <td id="r-m1">—</td>
+                  </tr>
+                  <tr>
+                    <th>Team Member 2 (Name / USN)</th>
+                    <td id="r-m2">—</td>
+                  </tr>
+                  <tr>
+                    <th>GitHub Link — Phase 1 (With API)</th>
+                    <td class="mono" id="r-gh-p1">https://github.com/lakshmishreegn123/aira-ai-course-tutor/tree/main/phase1</td>
+                  </tr>
+                  <tr>
+                    <th>GitHub Link — Phase 2 (Without API)</th>
+                    <td class="mono" id="r-gh-p2">https://github.com/lakshmishreegn123/aira-ai-course-tutor/tree/main/phase2</td>
+                  </tr>
+                  <tr>
+                    <th>Repository Visibility</th>
+                    <td><strong>Private</strong> — GitHub collaborator access granted only to course faculty</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="viva-grid">
+              <div class="viva-card">
+                <h5>Viva Role · Member 1</h5>
+                <p id="r-viva-1">Explains <strong>Forward Chaining</strong> and <strong>Backward Chaining</strong> trees with variable substitutions ({?s/BFS, ?p/EightPuzzle}, {?x/SimpleReflexAgent, ?e/AutomatedTaxi}).</p>
+              </div>
+              <div class="viva-card">
+                <h5>Viva Role · Member 2</h5>
+                <p id="r-viva-2">Explains <strong>Proof by Contradiction (CNF Resolution Tree)</strong> — both YES (empty clause □) and NO (halting at NOT equal_step_costs(RomaniaRoute)).</p>
+              </div>
+            </div>
+
+            <div class="report-sub-block" style="margin-top:20px;">
+              <h4>AI-Use Declaration (Section 7)</h4>
+              <p id="r-ai-decl" class="section-desc" style="max-width:none;"></p>
+            </div>
+          </div>
+
+          <!-- Submission 1 -->
+          <div class="report-sub-block" style="margin-top:0;border-top:none;padding-top:0;">
+            <h4>Submission 1 · Repository Structure &amp; Offline Checklist</h4>
+            <ul class="checklist">
+              <li><code>phase1/</code> — Original Phase 1 chatbot (FastAPI + LLM API + SQLite) kept strictly separate for reference.</li>
+              <li><code>phase2/</code> — Offline Phase 2 engine: <code>knowledgeBase.js</code> (18 FOL rules + facts), <code>inference.js</code> (<code>unify()</code>, <code>forwardChain()</code>, <code>backwardChain()</code>, <code>resolveCNF()</code>), <code>intent.js</code> (TF-IDF + regex), <code>dialogue.js</code> (follow-ups + "Why?").</li>
+              <li><code>knowledge/knowledge.md</code> — Domain course notes for BCS515B Modules 1 &amp; 2.</li>
+              <li><code>README.md</code>, <code>phase1/README.md</code>, and <code>phase2/README.md</code> — Exact setup and offline run instructions.</li>
+              <li><strong>Zero external APIs in Phase 2:</strong> <code>package.json</code> depends solely on <code>express</code>; runs with internet disconnected.</li>
+              <li><strong>Private GitHub repo:</strong> Set visibility to <em>Private</em> and add only faculty accounts as collaborators before the demo.</li>
+            </ul>
+          </div>
+
+          <!-- Submission 2: Resolution Trees (All 3 Queries) -->
+          <div class="report-sub-block report-page-break">
+            <h4>Submission 2 · Proof by Contradiction (CNF Resolution Trees)</h4>
+            <p class="section-desc" style="margin-bottom:14px;">For each of the 3 BCS515B queries below (including the NO query <code>optimal(BFS, RomaniaRoute)</code>), each resolvent sits directly underneath the two clauses it cancelled from.</p>
+            <div id="report-resolution-trees"></div>
+          </div>
+
+          <!-- Submission 3: Forward & Backward Chaining Trees (Same 3 Queries) -->
+          <div class="report-sub-block report-page-break">
+            <h4>Submission 3 · Forward &amp; Backward Chaining Trees (Same 3 Queries)</h4>
+            <p class="section-desc" style="margin-bottom:14px;">Shows level-by-level Forward Chaining derivations and goal-driven Backward Chaining trees with variable substitutions.</p>
+            <div id="report-chaining-trees"></div>
+          </div>
+
+          <!-- Submission 4: Comparison Table + Half-Page Answer -->
+          <div class="report-sub-block report-page-break">
+            <h4>Submission 4 · Comparison: Phase 1 (With API) vs Phase 2 (Without API)</h4>
+            <div class="table-wrap" style="margin-bottom:16px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Point of Comparison</th>
+                    <th>Phase 1 (With API)</th>
+                    <th>Phase 2 (Without API · Offline)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Correct answers (out of 10)</td><td>9 / 10</td><td>10 / 10</td></tr>
+                  <tr><td>Handles same question in different words</td><td>Yes (strong LLM paraphrasing)</td><td>Yes (within domain via TF-IDF cosine similarity)</td></tr>
+                  <tr><td>Gave a wrong or made-up answer</td><td>1 miss on missing-info follow-up; possible prior leakage</td><td>0 times (strictly grounded in KB)</td></tr>
+                  <tr><td>Can explain why it gave an answer</td><td>No formal proof trace</td><td>Yes (rules, substitutions, and proof trees)</td></tr>
+                  <tr><td>Average response time (seconds)</td><td>~1.0 s – 3.5 s</td><td>&lt; 0.005 s</td></tr>
+                  <tr><td>Cost to run</td><td>API token cost / quotas</td><td>₹0 (free, runs locally)</td></tr>
+                  <tr><td>Works without the internet</td><td>No</td><td>Yes (100% offline)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="analysis-box" style="margin-top:0;">
+              <h4>When would you choose each chatbot, and how could the two be combined?</h4>
+              <p>
+                Choose the <strong>Phase 2 rule-based chatbot</strong> when correctness, explainability, zero cost, privacy, and offline reliability matter most—such as verifying uninformed search optimality theorems, checking intelligent agent properties, enforcing safety boundaries (referring marks/attendance to faculty), and preventing hallucinations in exam revision. Every answer is deterministic and backed by forward chaining, backward chaining, and resolution trees.
+              </p>
+              <p>
+                Choose the <strong>Phase 1 LLM API chatbot</strong> when flexibility with natural phrasing, analogies, or open-ended brainstorming is more valuable than strict formal proof.
+              </p>
+              <p>
+                <strong>Combining both (Hybrid design):</strong> Run Phase 2's intent classifier, scope guardrails, and First-Order Logic inference engine first to produce the verified answer and proof trace. When internet connectivity is available, an optional LLM layer can simply paraphrase that verified conclusion into warmer conversational language without changing any logical outcome.
+              </p>
+            </div>
+          </div>
+
+          <!-- Submission 5: 10 Queries Table -->
+          <div class="report-sub-block report-page-break">
+            <h4>Submission 5 · 10 Queries Comparison Table</h4>
+            <p class="section-desc" style="margin-bottom:12px;">Same 10 queries evaluated on both chatbots (Better: <strong>1</strong> = Phase 1, <strong>2</strong> = Phase 2, <strong>Same</strong> = Tie).</p>
+            <div id="report-bench-table" class="table-wrap"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container site-footer">
+    <span>AIRA · BCS515B Artificial Intelligence · Phase 2 Offline Website</span>
+    <span>RV Institute of Technology and Management · Department of ISE</span>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

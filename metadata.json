@@ -1,0 +1,5 @@
+{
+  "name": "AIRA: AI Course Tutor",
+  "description": "Offline rule-based course tutor website for BCS515B (Artificial Intelligence, Modules 1 & 2) powered by TF-IDF intent recognition, First-Order Logic unification, forward/backward chaining, and resolution proof trees.",
+  "requestFramePermissions": []
+}
