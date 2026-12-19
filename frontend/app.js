@@ -169,7 +169,7 @@ resetBtn.addEventListener("click", async () => {
   await fetch(`/api/reset/${sessionId}`, { method: "POST" });
   chatLog.innerHTML = "";
   appendMessage(
-    "Hi! I'm AIRA, your offline rule-based BCS515B tutor. Ask me about Module 1 & 2 topics, logical queries (e.g. 'Is BFS optimal on EightPuzzle?', 'Is BFS optimal on RomaniaRoute?', or 'Does SimpleReflexAgent work in AutomatedTaxi?'), or ask 'Why?' after an answer.",
+    "Hi! I'm AIRA, your offline BCS515B tutor. Ask me about Module 1 & 2 topics, try questions like 'Is BFS optimal on the 8-puzzle?' or 'Does a simple reflex agent work in an automated taxi?', or click 'Ask Why?' after any answer.",
     "bot"
   );
   inspIntent.textContent = "reset";
@@ -623,7 +623,7 @@ printPdfBtn2.addEventListener("click", handlePrint);
 async function init() {
   loadReportMeta();
   appendMessage(
-    "Hi! I'm AIRA, your offline rule-based BCS515B tutor. Ask me about Module 1 & 2 topics, logical queries (e.g. 'Is BFS optimal on EightPuzzle?', 'Is BFS optimal on RomaniaRoute?', or 'Does SimpleReflexAgent work in AutomatedTaxi?'), or ask 'Why?' after an answer.",
+    "Hi! I'm AIRA, your offline BCS515B tutor. Ask me about Module 1 & 2 topics, try questions like 'Is BFS optimal on the 8-puzzle?' or 'Does a simple reflex agent work in an automated taxi?', or click 'Ask Why?' after any answer.",
     "bot"
   );
 

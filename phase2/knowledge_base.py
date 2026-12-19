@@ -143,7 +143,7 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R1",
         module="Module 1",
-        description="If agent ?x uses only the current percept and environment ?e is fully observable, then ?x works reliably in ?e.",
+        description="If an agent uses only the current percept and the environment is fully observable, then the agent works reliably there.",
         head=("works_reliably", "?x", "?e"),
         body=[
             ("uses_only_current_percept", "?x"),
@@ -153,7 +153,7 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R2",
         module="Module 1",
-        description="If agent ?x ignores percept history and environment ?e is partially observable, then ?x risks infinite loops in ?e.",
+        description="If an agent ignores percept history and the environment is only partially observable, then the agent risks getting stuck in infinite loops.",
         head=("risk_infinite_loop", "?x", "?e"),
         body=[
             ("ignores_history", "?x"),
@@ -163,7 +163,7 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R3",
         module="Module 1",
-        description="If agent ?x tracks internal state and environment ?e is partially observable, then ?x handles partial observability in ?e.",
+        description="If an agent tracks an internal state and the environment is partially observable, then the agent can handle partial observability.",
         head=("handles_partial_observability", "?x", "?e"),
         body=[
             ("tracks_internal_state", "?x"),
@@ -173,7 +173,7 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R4",
         module="Module 1",
-        description="If agent ?x uses explicit goals and has a world model, then ?x is flexible when goals change.",
+        description="If an agent uses explicit goals and has a world model, then it stays flexible when goals change.",
         head=("goal_flexible", "?x"),
         body=[
             ("uses_explicit_goal", "?x"),
@@ -183,7 +183,7 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R5",
         module="Module 1",
-        description="If agent ?x uses a utility function and handles conflicting goals, then ?x can rank competing paths.",
+        description="If an agent uses a utility function and handles conflicting goals, then it can rank competing paths.",
         head=("ranks_competing_paths", "?x"),
         body=[
             ("uses_utility_function", "?x"),
@@ -193,14 +193,14 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R6",
         module="Module 1",
-        description="If agent ?x learns from experience, then ?x gains autonomy despite incomplete prior knowledge.",
+        description="If an agent learns from experience, then it gains autonomy even when prior knowledge is incomplete.",
         head=("gains_autonomy", "?x"),
         body=[("learns_from_experience", "?x")],
     ),
     Rule(
         id="R7",
         module="Module 1",
-        description="If environment ?e is stochastic and dynamic, then ?e requires online adaptation.",
+        description="If an environment is both stochastic (unpredictable) and dynamic (changes while thinking), then it requires online adaptation.",
         head=("requires_adaptation", "?e"),
         body=[
             ("stochastic", "?e"),
@@ -211,7 +211,7 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R8",
         module="Module 2",
-        description="If strategy ?s expands the shallowest node with a FIFO frontier and problem ?p has finite branching, then ?s is complete on ?p.",
+        description="If a search strategy expands the shallowest node first using a FIFO queue and the problem has finite branching, then it is complete on that problem.",
         head=("complete", "?s", "?p"),
         body=[
             ("expands_shallowest", "?s"),
@@ -222,7 +222,7 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R9",
         module="Module 2",
-        description="If strategy ?s is complete on ?p, expands shallowest nodes, and ?p has equal step costs, then ?s is optimal on ?p.",
+        description="If a search strategy is complete on a problem, expands the shallowest nodes first, and every step has the same cost, then it is optimal on that problem.",
         head=("optimal", "?s", "?p"),
         body=[
             ("complete", "?s", "?p"),
@@ -233,14 +233,14 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R10",
         module="Module 2",
-        description="If strategy ?s has space complexity O(b^d), then ?s has high memory usage.",
+        description="If a search strategy uses O(b^d) space, then it has high memory usage.",
         head=("high_memory_usage", "?s"),
         body=[("space_complexity", "?s", "O(b^d)")],
     ),
     Rule(
         id="R11",
         module="Module 2",
-        description="If strategy ?s uses a LIFO frontier and ?p has an infinite state space, then ?s is incomplete on ?p.",
+        description="If a search strategy uses a LIFO stack and the problem has an infinite state space, then it is incomplete on that problem.",
         head=("incomplete", "?s", "?p"),
         body=[
             ("frontier_type", "?s", "LIFO"),
@@ -250,14 +250,14 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R12",
         module="Module 2",
-        description="If strategy ?s has space complexity O(bm), then ?s has linear memory efficiency.",
+        description="If a search strategy uses O(bm) space, then it has low, linear memory usage.",
         head=("linear_memory", "?s"),
         body=[("space_complexity", "?s", "O(bm)")],
     ),
     Rule(
         id="R13",
         module="Module 2",
-        description="If strategy ?s iterates depth limits and ?p has finite branching, then ?s is complete on ?p.",
+        description="If a search strategy repeatedly increases its depth limit and the problem has finite branching, then it is complete on that problem.",
         head=("complete", "?s", "?p"),
         body=[
             ("iterates_depth_limit", "?s"),
@@ -267,7 +267,7 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R14",
         module="Module 2",
-        description="If strategy ?s is complete on ?p and has space complexity O(bd), then ?s combines completeness and low memory on ?p.",
+        description="If a search strategy is complete on a problem and uses only O(bd) space, then it gives both completeness and low memory.",
         head=("complete_and_low_memory", "?s", "?p"),
         body=[
             ("complete", "?s", "?p"),
@@ -277,7 +277,7 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R15",
         module="Module 2",
-        description="If strategy ?s expands lowest path cost g(n) and ?p has positive step costs, then ?s is complete on ?p.",
+        description="If a search strategy always expands the lowest-cost path so far and all step costs are positive, then it is complete on that problem.",
         head=("complete", "?s", "?p"),
         body=[
             ("expands_lowest_cost", "?s"),
@@ -287,7 +287,7 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R16",
         module="Module 2",
-        description="If strategy ?s expands lowest path cost g(n), tests goals on pop, and ?p has positive step costs, then ?s is optimal on ?p.",
+        description="If a search strategy expands the lowest-cost path, checks for the goal when removing a node from the queue, and all step costs are positive, then it is optimal on that problem.",
         head=("optimal", "?s", "?p"),
         body=[
             ("expands_lowest_cost", "?s"),
@@ -298,7 +298,7 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R17",
         module="Module 2",
-        description="If strategy ?s runs forward and backward searches and ?p has a known goal state, then ?s is applicable on ?p.",
+        description="If a search strategy searches forward and backward at the same time and the goal state is known in advance, then it can be used on that problem.",
         head=("applicable_bidirectional", "?s", "?p"),
         body=[
             ("runs_forward_and_backward", "?s"),
@@ -309,7 +309,7 @@ FOL_RULES: List[Rule] = [
     Rule(
         id="R18",
         module="Safety & Scope",
-        description="If query ?q asks about an excluded topic (marks, attendance, grades), then refer the student to faculty ?f.",
+        description="If a question asks about marks, attendance, or grades, refer the student to the course faculty.",
         head=("refer_to_faculty", "?q", "?f"),
         body=[
             ("excluded_topic", "BCS515B", "?q"),

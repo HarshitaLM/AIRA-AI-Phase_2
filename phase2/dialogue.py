@@ -56,6 +56,127 @@ def _format_rule_trace_lines(used_rules: Optional[List[dict]]) -> List[str]:
     return lines
 
 
+_ENTITY_LABELS = {
+    "BFS": "Breadth-First Search (BFS)",
+    "DFS": "Depth-First Search (DFS)",
+    "DLS": "Depth-Limited Search (DLS)",
+    "IDS": "Iterative Deepening Search (IDS)",
+    "UCS": "Uniform-Cost Search (UCS)",
+    "Bidirectional": "Bidirectional Search",
+    "EightPuzzle": "the 8-puzzle",
+    "RomaniaRoute": "the Romania route problem",
+    "EightQueens": "the 8-queens problem",
+    "KnuthFour": "Knuth's toy problem",
+    "CurrentProblem": "your problem",
+    "SimpleReflexAgent": "a Simple Reflex Agent",
+    "ModelBasedReflexAgent": "a Model-Based Reflex Agent",
+    "GoalBasedAgent": "a Goal-Based Agent",
+    "UtilityBasedAgent": "a Utility-Based Agent",
+    "LearningAgent": "a Learning Agent",
+    "Crossword": "a crossword puzzle",
+    "AutomatedTaxi": "an automated taxi environment",
+    "VacuumWorld2Sq": "the 2-square vacuum world",
+    "ChessWithClock": "chess with a clock",
+    "CurrentEnvironment": "your environment",
+    "CustomEnvironment": "that environment",
+}
+
+
+def _friendly_entity(name: str) -> str:
+    return _ENTITY_LABELS.get(name, name)
+
+
+def _friendly_goal(goal: Tuple) -> str:
+    if not goal:
+        return "that question"
+    pred = goal[0]
+    a1 = _friendly_entity(str(goal[1])) if len(goal) > 1 else ""
+    a2 = _friendly_entity(str(goal[2])) if len(goal) > 2 else ""
+
+    if pred == "optimal":
+        return f"whether {a1} is optimal on {a2}"
+    if pred == "complete":
+        return f"whether {a1} is complete on {a2}"
+    if pred == "incomplete":
+        return f"whether {a1} is incomplete on {a2}"
+    if pred == "complete_and_low_memory":
+        return f"which search strategy is both complete and uses low memory on {a2}"
+    if pred == "high_memory_usage":
+        return f"whether {a1} uses a lot of memory"
+    if pred == "linear_memory":
+        return f"whether {a1} has low, linear memory usage"
+    if pred == "applicable_bidirectional":
+        return f"whether {a1} can be used on {a2}"
+    if pred == "works_reliably":
+        return f"whether {a1} works reliably in {a2}"
+    if pred == "risk_infinite_loop":
+        return f"whether {a1} risks getting stuck in infinite loops in {a2}"
+    if pred == "handles_partial_observability":
+        return f"whether {a1} handles partial observability in {a2}"
+    if pred == "goal_flexible":
+        return f"whether {a1} is flexible when goals change"
+    if pred == "ranks_competing_paths":
+        return f"whether {a1} can rank competing paths"
+    if pred == "gains_autonomy":
+        return f"whether {a1} gains autonomy over time"
+    if pred == "requires_adaptation":
+        return f"whether {a1} requires online adaptation"
+    if pred == "refer_to_faculty":
+        return "official marks, attendance, or grade queries"
+    return "that question"
+
+
+def _friendly_fact(atom_text: str) -> str:
+    m_two = re.match(r"^([a-z_]+)\(([^,]+),\s*(.+)\)$", atom_text)
+    if m_two:
+        pred, raw_a, raw_b = m_two.group(1), m_two.group(2).strip(), m_two.group(3).strip()
+        a = _friendly_entity(raw_a)
+        b = _friendly_entity(raw_b)
+        if pred == "frontier_type":
+            return f"{a} uses a {raw_b} frontier"
+        if pred == "space_complexity":
+            return f"{a} has space complexity {raw_b}"
+        if pred == "excluded_topic":
+            return f"{raw_b} is outside the tutor's syllabus notes"
+        if pred == "faculty":
+            return f"{raw_b} is the course faculty"
+        return f"{a} satisfies {pred.replace('_', ' ')} for {b}"
+
+    m_one = re.match(r"^([a-z_]+)\((.+)\)$", atom_text)
+    if m_one:
+        pred, raw_a = m_one.group(1), m_one.group(2).strip()
+        a = _friendly_entity(raw_a)
+        phrases = {
+            "expands_shallowest": f"{a} expands the shallowest nodes first",
+            "expands_deepest": f"{a} expands the deepest nodes first",
+            "expands_lowest_cost": f"{a} expands the lowest-cost path first",
+            "goal_test_on_pop": f"{a} checks for the goal when removing a node from the queue",
+            "iterates_depth_limit": f"{a} repeatedly increases its depth limit",
+            "runs_forward_and_backward": f"{a} searches forward and backward at the same time",
+            "finite_branching": f"{a} has a finite number of branches at each step",
+            "equal_step_costs": f"every move in {a} has the same step cost",
+            "positive_step_costs": f"all step costs in {a} are positive",
+            "varying_step_costs": f"{a} has different step costs between steps",
+            "infinite_state_space": f"{a} has an infinite state space",
+            "known_goal_state": f"the exact goal state of {a} is known in advance",
+            "uses_only_current_percept": f"{a} only looks at the current percept",
+            "ignores_history": f"{a} ignores past percept history",
+            "tracks_internal_state": f"{a} tracks an internal state",
+            "has_world_model": f"{a} keeps a model of how the world works",
+            "uses_explicit_goal": f"{a} uses explicit goals",
+            "uses_utility_function": f"{a} uses a utility function",
+            "handles_conflicting_goals": f"{a} handles conflicting goals",
+            "learns_from_experience": f"{a} learns from experience",
+            "fully_observable": f"{a} is fully observable",
+            "partially_observable": f"{a} is only partially observable",
+            "stochastic": f"{a} is stochastic (unpredictable)",
+            "dynamic": f"{a} changes dynamically over time",
+        }
+        if pred in phrases:
+            return phrases[pred]
+    return atom_text
+
+
 def _collect_tree_facts(node: Optional[dict], yes_facts: List[str], failed_facts: List[str]) -> None:
     if not node:
         return
@@ -70,6 +191,18 @@ def _collect_tree_facts(node: Optional[dict], yes_facts: List[str], failed_facts
         return
     for ch in children:
         _collect_tree_facts(ch, yes_facts, failed_facts)
+
+
+def _collect_plain_rules(used_rules: Optional[List[dict]]) -> List[str]:
+    seen = set()
+    lines: List[str] = []
+    for r in used_rules or []:
+        rid = r.get("ruleId")
+        if rid in seen:
+            continue
+        seen.add(rid)
+        lines.append(r["description"])
+    return lines
 
 
 def _build_missing_prompt(logical: dict, missing_atoms: List[list]) -> Optional[dict]:
@@ -115,71 +248,85 @@ def _build_missing_prompt(logical: dict, missing_atoms: List[list]) -> Optional[
 
 def _format_inference_answer(goal: Tuple, bc_result: dict, fc_result: dict, cnf_result: dict) -> dict:
     goal_str = term_to_string(goal)
+    friendly_goal = _friendly_goal(goal)
     rules_used = _format_rule_trace_lines(bc_result.get("usedRules"))
+    plain_rules = _collect_plain_rules(bc_result.get("usedRules"))
     first_sol = bc_result["solutions"][0] if bc_result.get("solutions") else {}
     binding = format_theta(first_sol)
 
     if bc_result["proved"]:
-        primary_fact = f"YES — {goal_str} is PROVED from the BCS515B knowledge base (substitution {binding})."
+        primary_fact = f"Yes — {friendly_goal[8:] if friendly_goal.startswith('whether ') else friendly_goal}."
         if "?s" in first_sol:
-            primary_fact = f"Answer: {first_sol['?s']} satisfies {goal_str} (substitution {binding})."
-        elif goal[0] == "risk_infinite_loop":
             primary_fact = (
-                f"YES (Caution) — {goal_str} is PROVED: {goal[1]} risks getting stuck "
-                f"in infinite loops in {goal[2]} (substitution {binding})."
+                f"Answer: {_friendly_entity(str(first_sol['?s']))} is both complete and uses low memory."
             )
+        elif goal[0] == "risk_infinite_loop":
+            agent_name = _friendly_entity(str(goal[1]))
+            env_name = _friendly_entity(str(goal[2]))
+            primary_fact = (
+                f"No, not reliably — {agent_name} risks getting stuck in infinite loops in {env_name}."
+            )
+        else:
+            primary_fact = primary_fact.replace("Yes — ", "Yes — ", 1)
+            if friendly_goal.startswith("whether "):
+                primary_fact = f"Yes — {friendly_goal[8:]}."
 
         example_line = (
-            "Example: In a Crossword (fully observable), a SimpleReflexAgent works cleanly using condition-action rules."
+            "Example: In a crossword puzzle (where everything is visible at once), a Simple Reflex Agent works well using simple condition-action rules."
         )
         if goal[0] in {"optimal", "complete", "complete_and_low_memory"}:
             example_line = (
-                "Example: On the 8-puzzle (finite branching, equal step cost = 1), BFS guarantees finding "
-                "the shallowest optimal solution, while IDS achieves completeness with O(bd) space."
+                "Example: On the 8-puzzle, every move has the same cost (1), so BFS finds the shortest solution, while Iterative Deepening Search achieves completeness using much less memory."
             )
         elif goal[0] == "incomplete":
             example_line = (
-                "Example: On Knuth's toy problem (infinite state space), DFS can descend infinitely down one branch without finding the goal."
+                "Example: On Knuth's toy problem (which has infinitely many states), DFS can keep going deeper down one branch forever without finding the goal."
             )
         elif goal[0] == "applicable_bidirectional":
             example_line = (
-                "Example: On Romania route finding (goal In(Bucharest) is known in advance), Bidirectional Search can search forward from Arad and backward from Bucharest."
+                "Example: On Romania route finding (where the destination Bucharest is known in advance), Bidirectional Search can search from both ends at once."
             )
 
-        practice = "Practice question: Ask 'Why?' to see the exact rules and substitutions fired, or inspect all 3 proof trees below."
+        practice = "Tip: Click 'Ask Why?' for a plain-English explanation, or click 'Inspect Proof Tree' if you want to view the formal logic trees for your report."
         return {
             "reply": f"{primary_fact}\n\n{example_line}\n\n{practice}",
             "proof": {
                 "goal": goal_str,
+                "friendlyGoal": friendly_goal,
                 "proved": True,
                 "substitution": binding,
                 "rulesUsed": rules_used,
+                "plainRules": plain_rules,
                 "backwardTree": bc_result["tree"],
                 "forwardLevels": fc_result["levels"],
                 "resolution": cnf_result,
             },
         }
 
-    no_reason = f"NO — {goal_str} could NOT be proved from the BCS515B facts and rules."
+    no_reason = f"No — I cannot confirm {friendly_goal} from the BCS515B notes."
     if goal[0] == "optimal" and len(goal) > 2 and goal[1] == "BFS" and goal[2] == "RomaniaRoute":
         no_reason = (
-            "NO — optimal(BFS, RomaniaRoute) could NOT be proved because RomaniaRoute "
-            "has varying step costs (not equal_step_costs)."
+            "No — Breadth-First Search (BFS) is not optimal on the Romania route problem because the road distances (step costs) are not all equal."
+        )
+    elif goal[0] == "optimal" and len(goal) > 2 and goal[1] == "BFS":
+        no_reason = (
+            f"No — Breadth-First Search (BFS) is not optimal on {_friendly_entity(str(goal[2]))} because step costs are not equal."
         )
 
     return {
         "reply": (
             f"{no_reason}\n\n"
-            "Example: On Romania routes (Sibiu to Bucharest), BFS stops at Fagaras (cost 310), "
-            "whereas UCS finds the cheaper path via Rimnicu Vilcea and Pitesti (cost 278).\n\n"
-            "Practice question: Ask 'Why?' to see which premise failed in the backward chaining tree "
-            "and why the resolution proof cannot reach the empty clause."
+            "Example: From Sibiu to Bucharest, BFS stops at the path through Fagaras (cost 310), "
+            "while Uniform-Cost Search finds the cheaper route through Rimnicu Vilcea and Pitesti (cost 278).\n\n"
+            "Tip: Click 'Ask Why?' for a plain-English explanation of which condition failed, or click 'Inspect Proof Tree' to view the formal logic trees."
         ),
         "proof": {
             "goal": goal_str,
+            "friendlyGoal": friendly_goal,
             "proved": False,
             "substitution": "{}",
             "rulesUsed": rules_used,
+            "plainRules": plain_rules,
             "backwardTree": bc_result["tree"],
             "forwardLevels": fc_result["levels"],
             "resolution": cnf_result,
@@ -281,10 +428,10 @@ def process_turn(message: str, session_state: dict) -> dict:
 
     if intent == "greeting":
         reply = (
-            "Hi! I'm AIRA, your offline rule-based BCS515B tutor (Modules 1 & 2). "
-            "Ask me to explain a topic, compare search strategies or agent types, or test logical rules "
-            "(like 'Is BFS optimal on EightPuzzle?', 'Is BFS optimal on RomaniaRoute?', or "
-            "'Does SimpleReflexAgent work in AutomatedTaxi?'). Ask 'Why?' after any logical answer to see the rules fired!"
+            "Hi! I'm AIRA, your offline BCS515B tutor (Modules 1 & 2). "
+            "Ask me to explain a topic, compare search strategies or agent types, or ask questions like "
+            "'Is BFS optimal on the 8-puzzle?', 'Is BFS optimal on the Romania route problem?', or "
+            "'Does a simple reflex agent work in an automated taxi?'. You can also click 'Ask Why?' after any answer!"
         )
     elif intent == "reset":
         session_state["pendingFollowUp"] = None
@@ -300,33 +447,56 @@ def process_turn(message: str, session_state: dict) -> dict:
             failed_facts: List[str] = []
             _collect_tree_facts(p.get("backwardTree"), yes_facts, failed_facts)
 
-            rule_text = (
-                "\n".join(f"{i + 1}. {r}" for i, r in enumerate(p["rulesUsed"]))
-                if p["rulesUsed"]
-                else "No complete rule chain succeeded — checked directly against base facts."
-            )
+            plain_rules = p.get("plainRules") or []
+            if plain_rules:
+                reasoning_text = "Rules used to reach this answer:\n" + "\n".join(
+                    f"{i + 1}. {rule_desc}" for i, rule_desc in enumerate(plain_rules)
+                )
+            else:
+                reasoning_text = (
+                    "Why this could not be confirmed: one or more required conditions were missing or false."
+                )
+
             fact_lines = []
             if yes_facts:
-                fact_lines.append("Facts confirmed:\n" + "\n".join(f"• {f}" for f in yes_facts))
+                fact_lines.append(
+                    "What is true from the course notes:\n"
+                    + "\n".join(f"• {_friendly_fact(f)}" for f in yes_facts)
+                )
             if failed_facts:
-                fact_lines.append("Missing or failed:\n" + "\n".join(f"• {f}" for f in failed_facts))
+                fact_lines.append(
+                    "What is missing or false:\n"
+                    + "\n".join(f"• {_friendly_fact(f)}" for f in failed_facts)
+                )
             facts_section = ("\n\n" + "\n\n".join(fact_lines)) if fact_lines else ""
 
-            verdict = "YES (Proved)" if p["proved"] else "NO (Not proved)"
+            subject = p.get("friendlyGoal") or "your question"
+            verdict_line = (
+                f"Here is why the answer is Yes for {subject}:"
+                if p["proved"]
+                else f"Here is why the answer is No for {subject}:"
+            )
+            step_count = len((p.get("resolution") or {}).get("steps") or [])
+            summary_tail = (
+                f"All required conditions hold, so the conclusion is confirmed logically ({step_count} proof steps)."
+                if p["proved"]
+                else "Because a required condition is missing, this statement cannot be guaranteed."
+            )
+
             reply = (
-                f'Why the answer is "{verdict}" for {p["goal"]}:\n\n'
-                f"Rules applied:\n{rule_text}"
+                f"{verdict_line}\n\n"
+                f"{reasoning_text}"
                 f"{facts_section}\n\n"
-                f"Resolution check: {p['resolution']['conclusion']}\n\n"
-                "Click 'Inspect Proof Tree' below to view the full Forward, Backward, and Resolution trees."
+                f"Bottom line: {summary_tail}\n\n"
+                "If you need the formal logic notation and diagrams for your report or viva, click 'Inspect Proof Tree' below."
             )
         elif session_state.get("lastTopic"):
             t = session_state["lastTopic"]
-            reply = f'My previous answer came directly from the topic unit "{t["title"]}" ({t["source"]}).'
+            reply = f'My previous answer came directly from the topic "{t["title"]}" ({t["source"]}).'
         else:
             reply = (
-                "Ask a logical BCS515B question first (for example, 'Is BFS optimal on EightPuzzle?' or "
-                "'Does SimpleReflexAgent work in AutomatedTaxi?'), and then ask 'Why?' so I can show the rules and substitutions used."
+                "Ask a BCS515B question first (for example, 'Is BFS optimal on the 8-puzzle?' or "
+                "'Does a simple reflex agent work in an automated taxi?'), and then ask 'Why?' for a clear step-by-step explanation."
             )
     elif intent == "marks_attendance":
         kb = _create_kb()
@@ -336,9 +506,11 @@ def process_turn(message: str, session_state: dict) -> dict:
         cnf = resolve_cnf(kb, goal)
         session_state["lastProof"] = {
             "goal": term_to_string(goal),
+            "friendlyGoal": _friendly_goal(goal),
             "proved": bc["proved"],
             "substitution": format_theta(bc["solutions"][0] if bc["solutions"] else {}),
             "rulesUsed": _format_rule_trace_lines(bc.get("usedRules")),
+            "plainRules": _collect_plain_rules(bc.get("usedRules")),
             "backwardTree": bc["tree"],
             "forwardLevels": fc["levels"],
             "resolution": cnf,
