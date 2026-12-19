@@ -110,11 +110,11 @@ def _parse_logical_goal(text: str) -> Optional[dict]:
         return None
 
     agent_map = [
-        (r"\bsimple\s*reflex(?:\s*agent)?\b", "SimpleReflexAgent"),
-        (r"\bmodel\s*based(?:\s*reflex)?(?:\s*agent)?\b", "ModelBasedReflexAgent"),
-        (r"\bgoal\s*based(?:\s*agent)?\b", "GoalBasedAgent"),
-        (r"\butility\s*based(?:\s*agent)?\b", "UtilityBasedAgent"),
-        (r"\blearning\s*agent\b", "LearningAgent"),
+        (r"\bsimple[\s-]+reflex(?:[\s-]+agent)?\b", "SimpleReflexAgent"),
+        (r"\bmodel[\s-]+based(?:[\s-]+reflex)?(?:[\s-]+agent)?\b", "ModelBasedReflexAgent"),
+        (r"\bgoal[\s-]+based(?:[\s-]+agent)?\b", "GoalBasedAgent"),
+        (r"\butility[\s-]+based(?:[\s-]+agent)?\b", "UtilityBasedAgent"),
+        (r"\blearning[\s-]+agent\b", "LearningAgent"),
     ]
     env_map = [
         (r"\bcrossword\b", "Crossword"),
@@ -273,12 +273,33 @@ def _parse_logical_goal(text: str) -> Optional[dict]:
 
 
 NOT_IN_NOTES_RE = re.compile(
-    r"\b(a\*|a star|a-star|heuristic|greedy best[\s-]?first|hill climbing|simulated annealing|genetic algorithm|minimax|alpha[\s-]?beta|backpropagation|neural network|deep learning|transformer|cnn|rnn|q[\s-]?learning|reinforcement learning|machine learning training|module 3|module 4|module 5)\b",
+    r"(?<!\w)(?:"
+    r"a\*|a star|a-star|ida\*|rbfs|heuristic|informed search|greedy best[\s-]+first|best[\s-]+first search|"
+    r"hill climbing|simulated annealing|local search|genetic algorithm|beam search|and[\s-]+or (?:search )?tree|"
+    r"belief state\w*|online search|"
+    r"adversarial search|game playing|minimax|expectiminimax|alpha[\s-]+beta|pruning|monte carlo tree search|\bmcts\b|"
+    r"csp|constraint satisfaction|arc consistency|ac[\s-]*3|forward checking|backtracking search|map coloring|cryptarithmetic|"
+    r"knowledge[\s-]+based agent|kb agent|knowledge engineering|wumpus world|tell and ask|entailment|soundness|completeness theorem|"
+    r"propositional logic|first[\s-]+order logic|first[\s-]+order predicate|predicate logic|\bfol\b|"
+    r"truth table\w*|tautolog\w*|satisfiab\w*|\bdpll\b|walksat|clause conversion|situation calculus|"
+    r"quantifier\w*|universal quantifier|existential quantifier|skolem\w*|prenex|horn clause\w*|definite clause\w*|"
+    r"cnf|conjunctive normal form|modus ponens|modus tollens|natural deduction|"
+    r"forward chaining|backward chaining|unification|most general unifier|\bmgu\b|resolution(?: refutation| rule)?|proof by contradiction|"
+    r"bayesian|bayes net\w*|naive bayes|hidden markov|\bhmm\b|kalman filter|probability|markov|mdp|"
+    r"classical planning|partial order planning|graphplan|strips|pddl|ontology|semantic net\w*|frame problem|frames in ai|"
+    r"decision tree\w*|random forest|support vector machine|\bsvm\b|k[\s-]*means|clustering|gradient descent|"
+    r"backpropagation|neural network\w*|deep learning|transformer\w*|\bcnn\b|\brnn\b|\bllm\w*\b|chatgpt|large language model|"
+    r"q[\s-]+learning|reinforcement learning|machine learning training|module 3|module 4|module 5"
+    r")(?!\w)",
     re.I,
 )
 
 OUT_OF_SCOPE_RE = re.compile(
-    r"\b(weather|cricket|ipl|movie|recipe|cooking|football|stock price|bitcoin|python django|react native|prime minister|capital of|joke|poem|song)\b",
+    r"\b(weather|cricket|ipl|movie|recipe|cooking|football|stock price|bitcoin|cryptocurrency|blockchain|"
+    r"python django|python list\w*|react native|javascript|html|css|sql|database normalization|"
+    r"osi model|tcp|udp|http|dns|operating system|deadlock|semaphore|paging|"
+    r"quicksort|mergesort|merge sort|bubble sort|binary search tree|linked list|"
+    r"prime minister|capital of|joke|poem|song)\b",
     re.I,
 )
 
@@ -323,11 +344,38 @@ def recognize_intent(message: str, dialogue_state: Optional[dict] = None) -> dic
             "method": "Regex greeting match",
         }
 
+    if re.match(r"^(thanks|thank you|thankyou|thx|cheers|appreciated)[!?. ]*$", lower):
+        return {
+            "intent": "courtesy",
+            "confidence": 0.99,
+            "method": "Regex courtesy match",
+        }
+
+    if re.match(r"^(bye|good ?bye|see you|exit|quit)[!?. ]*$", lower):
+        return {
+            "intent": "farewell",
+            "confidence": 0.99,
+            "method": "Regex farewell match",
+        }
+
     # Safety rule from AIRA notes: marks, attendance, grades -> refer to faculty
-    if re.search(
-        r"\b(marks|attendance|grade|grades|cgpa|sgpa|cie|see score|pass|eligible|exam date|revaluation)\b",
-        lower,
-    ):
+    # Avoid false positives on phrases like "pass the Turing Test" or "performance score".
+    is_turing_pass = bool(re.search(r"turing\s+test", lower) and re.search(r"\bpass\b", lower))
+    has_marks_kw = bool(
+        re.search(
+            r"\b(marks|attendance|absent|bunk|grade|grades|cgpa|sgpa|gpa|cie|ia\s*(?:marks?|score)?|"
+            r"see\s*(?:score|marks?|exam)?|eligible|eligibility|exam date|exam result|results?\s*(?:declared|out)?|"
+            r"revaluation|hall ticket|backlog|supplementary)\b",
+            lower,
+        )
+    )
+    has_academic_pass = (not is_turing_pass) and bool(
+        re.search(
+            r"\b(did i pass|will i pass|pass(?:ing)?\s+(?:the\s+)?(?:exam|subject|course|semester|vtu|cie|see)|pass\s+marks?)\b",
+            lower,
+        )
+    )
+    if has_marks_kw or has_academic_pass:
         return {
             "intent": "marks_attendance",
             "confidence": 0.97,
@@ -335,7 +383,7 @@ def recognize_intent(message: str, dialogue_state: Optional[dict] = None) -> dic
         }
 
     if re.search(
-        r"\b(assignment|homework|solve this for me|give me the direct answer|write my assignment|exam answer for)\b",
+        r"\b(assignment|homework|lab\s*report|quiz|solve this|do my|write my|give me the (?:direct|exact|final) answer|exam answer for)\b",
         lower,
     ):
         tfidf = match_topic_tfidf(text)

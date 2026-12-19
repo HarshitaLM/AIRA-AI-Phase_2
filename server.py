@@ -167,6 +167,22 @@ class AiraHandler(BaseHTTPRequestHandler):
             self._send_json({"results": run_benchmark_suite()})
             return
 
+        if path in ("/report", "/report.html"):
+            report_file = (ROOT_DIR / "report_internal" / "report.html").resolve()
+            if report_file.is_file():
+                data = report_file.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                try:
+                    self.wfile.write(data)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+                return
+            self._send_json({"error": "Internal report is local-only and not included."}, status=404)
+            return
+
         if path.startswith("/api/history/"):
             session_id = path[len("/api/history/") :]
             record = _logged_sessions.get(session_id)

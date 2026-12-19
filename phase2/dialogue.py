@@ -433,6 +433,13 @@ def process_turn(message: str, session_state: dict) -> dict:
             "'Is BFS optimal on the 8-puzzle?', 'Is BFS optimal on the Romania route problem?', or "
             "'Does a simple reflex agent work in an automated taxi?'. You can also click 'Ask Why?' after any answer!"
         )
+    elif intent == "courtesy":
+        reply = (
+            "You're welcome! Let me know if you want to revise another BCS515B Module 1 or Module 2 topic "
+            "or ask 'Why?' to review the last explanation."
+        )
+    elif intent == "farewell":
+        reply = "All the best with your BCS515B preparation! Come back anytime you want to revise Modules 1 or 2."
     elif intent == "reset":
         session_state["pendingFollowUp"] = None
         session_state["sessionFacts"] = []
@@ -567,13 +574,26 @@ def process_turn(message: str, session_state: dict) -> dict:
         reply = formatted["reply"]
     elif intent == "compare_concepts":
         lower = text.lower()
-        unit = next((u for u in TOPIC_UNITS if u["id"] == "uninformed_comparison"), intent_info.get("topic"))
-        if re.search(r"\bagent\b", lower):
+        fallback_unit = next((u for u in TOPIC_UNITS if u["id"] == "uninformed_comparison"), None)
+        tfidf_unit = intent_info.get("topic")
+        unit = tfidf_unit if (tfidf_unit and intent_info.get("tfidfScore", 0) >= 0.16) else fallback_unit
+
+        if re.search(r"\b(bfs|dfs|dls|ids|iddfs|ucs|bidirectional|uninformed|breadth|depth|uniform)\b", lower):
+            unit = fallback_unit
+        elif re.search(r"\bagent\s+function\b|\bagent\s+program\b", lower):
+            unit = next((u for u in TOPIC_UNITS if u["id"] == "agent_percept"), unit)
+        elif re.search(r"\b(simple\s*reflex|model[\s-]*based|goal[\s-]*based|utility[\s-]*based|learning\s*agent)\b", lower):
             unit = next((u for u in TOPIC_UNITS if u["id"] == "agent_types"), unit)
         elif re.search(r"\btoy|real\b", lower):
             unit = next((u for u in TOPIC_UNITS if u["id"] == "toy_real_problems"), unit)
         elif re.search(r"\brepresent|atomic|factored|structured\b", lower):
             unit = next((u for u in TOPIC_UNITS if u["id"] == "state_representations"), unit)
+        elif re.search(r"\btree[\s-]*search|graph[\s-]*search|state\b.*\bnode\b|\bnode\b.*\bstate\b", lower):
+            unit = next((u for u in TOPIC_UNITS if u["id"] == "search_tree_frontier"), unit)
+        elif re.search(r"\bomniscien|rationality\b", lower):
+            unit = next((u for u in TOPIC_UNITS if u["id"] == "rationality_autonomy"), unit)
+        elif unit is None:
+            unit = fallback_unit
         session_state["lastTopic"] = unit
         reply = (
             f"{unit['title']} ({unit['module']}):\n{unit['summary']}\n\n"

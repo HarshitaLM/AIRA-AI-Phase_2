@@ -18,15 +18,6 @@ const proofOutcomeBadge = document.getElementById("proof-outcome-badge");
 const proofCanvas = document.getElementById("proof-canvas");
 
 const kbContainer = document.getElementById("kb-container");
-const benchContainer = document.getElementById("bench-container");
-const runBenchBtn = document.getElementById("run-bench-btn");
-
-const reportResTrees = document.getElementById("report-resolution-trees");
-const reportChainingTrees = document.getElementById("report-chaining-trees");
-const reportBenchTable = document.getElementById("report-bench-table");
-
-const printPdfBtn = document.getElementById("print-pdf-btn");
-const printPdfBtn2 = document.getElementById("print-pdf-btn-2");
 
 let presets = [];
 let activeProof = null;
@@ -465,163 +456,8 @@ document.querySelectorAll("[data-kb-tab]").forEach((btn) => {
   });
 });
 
-// 10-Query Benchmark Table HTML (shared by Section 04 and Report Submission 5)
-function buildBenchmarkTableHtml(results) {
-  const rows = (results || [])
-    .map(
-      (r) => `
-      <tr>
-        <td class="mono">${r.id}</td>
-        <td><strong>${escapeHtml(r.query)}</strong><br><span class="tree-note">${escapeHtml(r.category)}</span></td>
-        <td>${escapeHtml(r.expected)}</td>
-        <td><strong>${escapeHtml(r.phase1Mark || "Correct")}</strong> — ${escapeHtml(r.phase1Result)}</td>
-        <td><strong>${escapeHtml(r.phase2Mark || "Correct")}</strong> — ${escapeHtml(r.phase2Answer)}<br><span class="mono" style="color:var(--text-muted);">${escapeHtml(r.intent)} · ${r.latency_ms} ms</span></td>
-        <td class="mono" style="font-weight:700;">${escapeHtml(r.better || "2")}</td>
-      </tr>
-    `
-    )
-    .join("");
-
-  return `
-    <table>
-      <thead>
-        <tr>
-          <th>No.</th>
-          <th>Query</th>
-          <th>Correct Answer</th>
-          <th>Phase 1 (With API)</th>
-          <th>Phase 2 (Without API)</th>
-          <th>Better</th>
-        </tr>
-      </thead>
-      <tbody>${rows}</tbody>
-    </table>
-  `;
-}
-
-async function loadBenchmark() {
-  const res = await fetch("/api/benchmark");
-  const data = await res.json();
-  const tableHtml = buildBenchmarkTableHtml(data.results);
-  benchContainer.innerHTML = tableHtml;
-  reportBenchTable.innerHTML = tableHtml;
-}
-
-runBenchBtn.addEventListener("click", loadBenchmark);
-
-// Render Printable Report Submissions 2 & 3
-function renderReportProofs() {
-  reportResTrees.innerHTML = presets
-    .map(
-      (p) => `
-      <div class="report-query-block" style="margin-bottom:26px;">
-        <h5 style="margin:0 0 8px;font-size:14px;">${escapeHtml(p.title)}</h5>
-        ${renderResolution(p.resolution)}
-      </div>
-    `
-    )
-    .join("");
-
-  reportChainingTrees.innerHTML = presets
-    .map(
-      (p) => `
-      <div class="report-query-block" style="margin-bottom:26px;padding-bottom:18px;border-bottom:1px solid var(--border-hairline);">
-        <h5 style="margin:0 0 8px;font-size:14px;">${escapeHtml(p.title)}</h5>
-        <div style="display:grid;grid-template-columns:1fr;gap:14px;">
-          <div>
-            <div style="font-size:13px;font-weight:600;margin-bottom:6px;">(a) Forward Chaining Tree</div>
-            ${renderForwardLevels(p.forwardLevels, p.proved)}
-          </div>
-          <div>
-            <div style="font-size:13px;font-weight:600;margin-bottom:6px;">(b) Backward Chaining Tree (with substitutions)</div>
-            <div style="padding:12px;background:var(--bg-canvas);border:1px solid var(--border-hairline);border-radius:var(--radius-sm);">
-              ${renderBackwardNode(p.backwardTree, true)}
-            </div>
-          </div>
-        </div>
-      </div>
-    `
-    )
-    .join("");
-}
-
-// Editable Cover Sheet (Persisted in localStorage — 100% offline)
-const REPORT_KEY = "aira_phase2_report_meta";
-const fields = {
-  m1Name: document.getElementById("f-m1-name"),
-  m1Usn: document.getElementById("f-m1-usn"),
-  m2Name: document.getElementById("f-m2-name"),
-  m2Usn: document.getElementById("f-m2-usn"),
-  section: document.getElementById("f-section"),
-  repoP1: document.getElementById("f-repo-p1"),
-  repo: document.getElementById("f-repo"),
-  aiDecl: document.getElementById("f-ai-decl"),
-};
-
-function syncReportMeta() {
-  const m1Text = [fields.m1Name.value.trim(), fields.m1Usn.value.trim()].filter(Boolean).join(" · ") || "Member 1 Name / USN";
-  const m2Text = [fields.m2Name.value.trim(), fields.m2Usn.value.trim()].filter(Boolean).join(" · ") || "Member 2 Name / USN";
-  const p1Repo = (fields.repoP1.value.trim() || "https://github.com/<your-username>/<phase1-repo>").replace(/\/+$/, "");
-  const p2Repo = (fields.repo.value.trim() || "https://github.com/<your-username>/<phase2-repo>").replace(/\/+$/, "");
-
-  document.getElementById("r-section").textContent = fields.section.value.trim() || "ISE Semester V";
-  document.getElementById("r-m1").textContent = m1Text;
-  document.getElementById("r-m2").textContent = m2Text;
-  document.getElementById("r-gh-p1").textContent = p1Repo;
-  document.getElementById("r-gh-p2").textContent = p2Repo;
-  document.getElementById("r-ai-decl").textContent = fields.aiDecl.value.trim();
-
-  const payload = {
-    m1Name: fields.m1Name.value,
-    m1Usn: fields.m1Usn.value,
-    m2Name: fields.m2Name.value,
-    m2Usn: fields.m2Usn.value,
-    section: fields.section.value,
-    repoP1: fields.repoP1.value,
-    repo: fields.repo.value,
-    aiDecl: fields.aiDecl.value,
-  };
-  try {
-    localStorage.setItem(REPORT_KEY, JSON.stringify(payload));
-  } catch (_err) {
-    // ignore storage errors
-  }
-}
-
-function loadReportMeta() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(REPORT_KEY) || "null");
-    if (saved) {
-      if (saved.m1Name !== undefined) fields.m1Name.value = saved.m1Name;
-      if (saved.m1Usn !== undefined) fields.m1Usn.value = saved.m1Usn;
-      if (saved.m2Name !== undefined) fields.m2Name.value = saved.m2Name;
-      if (saved.m2Usn !== undefined) fields.m2Usn.value = saved.m2Usn;
-      if (saved.section !== undefined) fields.section.value = saved.section;
-      if (saved.repoP1 !== undefined) fields.repoP1.value = saved.repoP1;
-      if (saved.repo !== undefined) fields.repo.value = saved.repo;
-      if (saved.aiDecl !== undefined) fields.aiDecl.value = saved.aiDecl;
-    }
-  } catch (_err) {
-    // ignore storage errors
-  }
-  syncReportMeta();
-}
-
-Object.values(fields).forEach((el) => {
-  el.addEventListener("input", syncReportMeta);
-});
-
-function handlePrint() {
-  syncReportMeta();
-  window.print();
-}
-
-printPdfBtn.addEventListener("click", handlePrint);
-printPdfBtn2.addEventListener("click", handlePrint);
-
 // Initial Boot
 async function init() {
-  loadReportMeta();
   appendMessage(
     "Hi! I'm AIRA, your offline BCS515B tutor. Ask me about Module 1 & 2 topics, try questions like 'Is BFS optimal on the 8-puzzle?' or 'Does a simple reflex agent work in an automated taxi?', or click 'Ask Why?' after any answer.",
     "bot"
@@ -641,8 +477,6 @@ async function init() {
   renderPresets();
   renderActiveProof();
   renderKb();
-  renderReportProofs();
-  loadBenchmark();
 }
 
 init();
