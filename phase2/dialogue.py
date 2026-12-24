@@ -287,7 +287,7 @@ def _format_inference_answer(goal: Tuple, bc_result: dict, fc_result: dict, cnf_
                 "Example: On Romania route finding (where the destination Bucharest is known in advance), Bidirectional Search can search from both ends at once."
             )
 
-        practice = "Tip: Click 'Ask Why?' for a plain-English explanation, or click 'Inspect Proof Tree' if you want to view the formal logic trees for your report."
+        practice = "Tip: Click 'Ask Why?' for a plain-English step-by-step explanation of this answer."
         return {
             "reply": f"{primary_fact}\n\n{example_line}\n\n{practice}",
             "proof": {
@@ -318,7 +318,7 @@ def _format_inference_answer(goal: Tuple, bc_result: dict, fc_result: dict, cnf_
             f"{no_reason}\n\n"
             "Example: From Sibiu to Bucharest, BFS stops at the path through Fagaras (cost 310), "
             "while Uniform-Cost Search finds the cheaper route through Rimnicu Vilcea and Pitesti (cost 278).\n\n"
-            "Tip: Click 'Ask Why?' for a plain-English explanation of which condition failed, or click 'Inspect Proof Tree' to view the formal logic trees."
+            "Tip: Click 'Ask Why?' for a plain-English explanation of which condition failed."
         ),
         "proof": {
             "goal": goal_str,
@@ -494,8 +494,7 @@ def process_turn(message: str, session_state: dict) -> dict:
                 f"{verdict_line}\n\n"
                 f"{reasoning_text}"
                 f"{facts_section}\n\n"
-                f"Bottom line: {summary_tail}\n\n"
-                "If you need the formal logic notation and diagrams for your report or viva, click 'Inspect Proof Tree' below."
+                f"Bottom line: {summary_tail}"
             )
         elif session_state.get("lastTopic"):
             t = session_state["lastTopic"]

@@ -3,160 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AIRA · BCS515B Offline Course Tutor &amp; Report</title>
-  <meta name="description" content="AIRA Phase 2: 100% offline rule-based course tutor website for BCS515B Artificial Intelligence using First-Order Logic, unification, forward/backward chaining, binary resolution trees, and printable PDF report.">
+  <title>AIRA · BCS515B Offline Course Tutor</title>
+  <meta name="description" content="AIRA is an offline course tutor for BCS515B Artificial Intelligence (Modules 1 &amp; 2) at RVITM Bengaluru. Ask questions in plain English with zero external APIs.">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <a href="#top" class="brand-mark">AIRA · BCS515B</a>
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#tutor">Tutor</a>
-        <a href="#proof-trees">Proof Trees</a>
-        <a href="#knowledge-base">Knowledge Base</a>
+      <nav class="nav-links" aria-label="Course info">
+        <span>Modules 1 &amp; 2 · 100% Offline</span>
       </nav>
     </div>
   </header>
 
   <main id="top">
     <section class="hero-section">
-      <div class="container">
-        <div class="meta-line">
-          <span>RVITM Bengaluru</span>
-          <span aria-hidden="true">·</span>
-          <span>Department of ISE · Semester V (2022 Scheme)</span>
-          <span aria-hidden="true">·</span>
-          <span>Artificial Intelligence (BCS515B)</span>
-          <span aria-hidden="true">·</span>
-          <span>100% Offline (Zero External APIs)</span>
-        </div>
-        <h1 class="hero-title">AIRA: Offline AI Course Tutor for BCS515B</h1>
-        <p class="hero-subtitle">
-          Your offline study tutor for Modules 1 &amp; 2 — ask questions in plain English, get clear step-by-step explanations with zero external APIs or internet dependency, and explore the interactive proof trees and knowledge base below.
-        </p>
+      <div class="container tutor-single">
+        <h1 class="hero-title">AIRA: Offline AI Course Tutor</h1>
+        <p class="hero-subtitle">Ask questions about BCS515B Modules 1 &amp; 2.</p>
       </div>
     </section>
 
-    <section id="tutor" class="page-section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">01. Interactive Offline Course Tutor</h2>
-            <p class="section-desc">Ask questions about BCS515B Modules 1 &amp; 2, test logical rules, answer follow-up questions for missing info, or click "Ask Why?" to inspect the exact rules and substitutions used.</p>
-          </div>
-          <div class="section-actions">
-            <button id="ask-why-btn" type="button" class="btn btn-secondary">Ask Why?</button>
-            <button id="reset-btn" type="button" class="btn btn-secondary">New Chat</button>
-          </div>
-        </div>
-
-        <div class="tutor-grid">
-          <div class="surface-panel">
-            <div class="panel-head">
-              <h3>AIRA Tutor Dialogue</h3>
-              <span class="meta-line" style="margin:0;">Local Session Memory · Offline Engine</span>
+    <section id="tutor" class="page-section" style="border-bottom:none;">
+      <div class="container tutor-single">
+        <div class="surface-panel">
+          <div class="panel-head">
+            <h3>AIRA Tutor Chat</h3>
+            <div class="section-actions">
+              <button id="ask-why-btn" type="button" class="btn btn-secondary">Ask Why?</button>
+              <button id="reset-btn" type="button" class="btn btn-secondary">New Chat</button>
             </div>
-            <div class="chat-prompts" aria-label="Sample questions">
-              <button type="button" class="prompt-btn" data-q="What is PEAS?">What is PEAS?</button>
-              <button type="button" class="prompt-btn" data-q="Is BFS optimal on the 8-puzzle?">BFS optimal on 8-puzzle</button>
-              <button type="button" class="prompt-btn" data-q="Is BFS optimal on the Romania route problem?">BFS optimal on Romania</button>
-              <button type="button" class="prompt-btn" data-q="Does a simple reflex agent work in an automated taxi?">Simple reflex in taxi</button>
-              <button type="button" class="prompt-btn" data-q="Is BFS optimal for this problem?">Missing info follow-up</button>
-              <button type="button" class="prompt-btn" data-q="What are my internal marks in BCS515B?">Marks / faculty referral</button>
-              <button type="button" class="prompt-btn" data-q="How does A* search work?">Topic not in notes</button>
-              <button type="button" class="prompt-btn" data-q="What is the weather in Bengaluru today?">Out-of-scope</button>
-            </div>
-            <div id="chat-log" class="chat-log" aria-live="polite"></div>
-            <form id="chat-form" class="chat-compose">
-              <input id="chat-input" class="chat-input" type="text" placeholder="Ask about BCS515B agents, search, rules, or reply 'Why?'..." autocomplete="off">
-              <button id="send-btn" type="submit" class="btn btn-primary">Send</button>
-            </form>
           </div>
 
-          <aside class="surface-panel" aria-label="Live reasoning inspector">
-            <div class="panel-head">
-              <h3>Live Reasoning Trace</h3>
-            </div>
-            <div class="inspector-body">
-              <div class="inspector-block">
-                <h4>Intent Perception (Module 1)</h4>
-                <div class="kv-list">
-                  <div class="kv-row">
-                    <span class="kv-key">Detected Intent</span>
-                    <span id="insp-intent" class="kv-val">greeting</span>
-                  </div>
-                  <div class="kv-row">
-                    <span class="kv-key">Classifier Method</span>
-                    <span id="insp-method" class="kv-val">Initial state</span>
-                  </div>
-                  <div class="kv-row">
-                    <span class="kv-key">Response Time</span>
-                    <span id="insp-latency" class="kv-val">0 ms</span>
-                  </div>
-                </div>
-              </div>
+          <div id="chat-log" class="chat-log" aria-live="polite"></div>
 
-              <div class="inspector-block">
-                <h4>Matched Rules &amp; Substitutions</h4>
-                <div id="insp-goal" class="mono" style="margin-bottom:8px;color:var(--text-muted);">Ask a logical query to view rule unification.</div>
-                <ol id="insp-rules" class="trace-list"></ol>
-              </div>
-            </div>
-          </aside>
+          <form id="chat-form" class="chat-compose">
+            <input id="chat-input" class="chat-input" type="text" placeholder="Ask a BCS515B Module 1 or 2 question, or reply 'Why?'..." autocomplete="off">
+            <button id="send-btn" type="submit" class="btn btn-primary">Send</button>
+          </form>
         </div>
       </div>
-    </section>
-
-    <section id="proof-trees" class="page-section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">02. Proof Tree Lab (All 3 Methods)</h2>
-            <p class="section-desc">Visual proof trees for the 3 required domain queries (2 YES + 1 NO), including Forward Chaining, Backward Chaining with substitutions, and the binary Resolution (Proof by Contradiction) Tree.</p>
-          </div>
-          <div class="segmented-bar" role="tablist" aria-label="Proof method selector">
-            <button type="button" class="seg-btn active" data-proof-tab="backward">Backward Chaining</button>
-            <button type="button" class="seg-btn" data-proof-tab="forward">Forward Chaining</button>
-            <button type="button" class="seg-btn" data-proof-tab="resolution">Resolution Tree (CNF)</button>
-          </div>
-        </div>
-
-        <div id="preset-list" class="preset-row"></div>
-
-        <div class="surface-panel proof-stage">
-          <div class="proof-banner">
-            <div>
-              <span class="meta-line" style="margin-bottom:4px;">Active Query</span>
-              <div id="proof-goal-label" class="proof-goal"></div>
-            </div>
-            <span id="proof-outcome-badge" class="outcome-label"></span>
-          </div>
-          <div id="proof-canvas"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="knowledge-base" class="page-section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">03. First-Order Logic Knowledge Base</h2>
-            <p class="section-desc">Domain notes from Modules 1 and 2 converted into grounded facts, 18 First-Order Logic rules with variables, and 18 TF-IDF topic units.</p>
-          </div>
-          <div class="segmented-bar" role="tablist" aria-label="Knowledge base view">
-            <button type="button" class="seg-btn active" data-kb-tab="rules">FOL Rules (18)</button>
-            <button type="button" class="seg-btn" data-kb-tab="facts">Base Facts</button>
-            <button type="button" class="seg-btn" data-kb-tab="topics">Topic Notes (18)</button>
-          </div>
-        </div>
-
-        <div id="kb-container" class="table-wrap"></div>
     </section>
   </main>
 
-  <footer class="container site-footer">
-    <span>AIRA · BCS515B Artificial Intelligence · Phase 2 Offline Website</span>
+  <footer class="container tutor-single site-footer">
+    <span>AIRA · BCS515B Artificial Intelligence · Offline Tutor</span>
     <span>RV Institute of Technology and Management · Department of ISE</span>
   </footer>
 
