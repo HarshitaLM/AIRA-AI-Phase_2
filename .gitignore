@@ -219,6 +219,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 .env
+phase1/.env
+*.db
 node_modules/
 
 # Internal faculty submission report & exported PDFs (keep local only)
