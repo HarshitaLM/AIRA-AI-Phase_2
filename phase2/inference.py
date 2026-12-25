@@ -46,6 +46,8 @@ def format_theta(theta: Optional[Dict[str, Any]]) -> str:
             continue
         clean_key = re.sub(r"_\d+$", "", k)
         clean_val = term_to_string(v)
+        if clean_key == clean_val:
+            continue
         pair = f"{clean_key}/{clean_val}"
         if pair not in seen:
             seen.add(pair)
@@ -373,6 +375,9 @@ def backward_chain(
     next_visited = set(visited)
     next_visited.add(goal_str)
 
+    all_solutions: List[Dict[str, Any]] = []
+    first_success_used_rules: Optional[List[dict]] = None
+    first_success_tree: Optional[dict] = None
     best_failure_tree = None
     best_failure_progress = -1
     collected_missing: List[list] = []
@@ -385,27 +390,25 @@ def backward_chain(
 
         body_result = _prove_body(kb, rule.body, 0, head_match, next_visited)
         if body_result["proved"]:
-            return {
-                "proved": True,
-                "solutions": body_result["solutions"],
-                "missing": [],
-                "usedRules": [
+            all_solutions.extend(body_result["solutions"])
+            if first_success_tree is None:
+                first_success_used_rules = [
                     {
                         "ruleId": raw_rule.id,
                         "description": raw_rule.description,
                         "theta": body_result["solutions"][0],
                     },
                     *(body_result.get("usedRules") or []),
-                ],
-                "tree": {
+                ]
+                first_success_tree = {
                     "goal": term_to_string(instantiated_goal),
                     "status": "YES",
                     "ruleId": raw_rule.id,
                     "ruleDescription": raw_rule.description,
                     "substitution": format_theta(body_result["solutions"][0]),
                     "children": body_result["trees"],
-                },
-            }
+                }
+            continue
 
         if body_result["missing"]:
             collected_missing.extend(body_result["missing"])
@@ -419,6 +422,15 @@ def backward_chain(
                 "ruleDescription": raw_rule.description,
                 "children": body_result["trees"],
             }
+
+    if first_success_tree is not None:
+        return {
+            "proved": True,
+            "solutions": all_solutions,
+            "missing": [],
+            "usedRules": first_success_used_rules or [],
+            "tree": first_success_tree,
+        }
 
     if best_failure_tree is not None:
         return {
